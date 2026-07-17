@@ -1,0 +1,66 @@
+import { useQuery } from "@tanstack/react-query";
+import { supabase } from "@/integrations/supabase/client";
+
+export type Profile = {
+  user_id: string;
+  full_name: string | null;
+  avatar_url: string | null;
+  email: string | null;
+  university_id: string | null;
+  department_id: string | null;
+  semester_id: string | null;
+};
+
+export function useProfile() {
+  return useQuery({
+    queryKey: ["profile"],
+    queryFn: async (): Promise<{
+      profile: Profile | null;
+      isAdmin: boolean;
+      university: { id: string; name: string; cover_url: string | null; logo_url: string | null } | null;
+      department: { id: string; name: string; code: string | null } | null;
+      semester: { id: string; number: number } | null;
+    }> => {
+      const { data: userData } = await supabase.auth.getUser();
+      if (!userData.user) return { profile: null, isAdmin: false, university: null, department: null, semester: null };
+
+      const [{ data: profile }, { data: roles }] = await Promise.all([
+        supabase.from("profiles").select("*").eq("user_id", userData.user.id).maybeSingle(),
+        supabase.from("user_roles").select("role").eq("user_id", userData.user.id),
+      ]);
+
+      const isAdmin = !!roles?.some((r) => r.role === "admin");
+
+      let university = null;
+      let department = null;
+      let semester = null;
+
+      if (profile?.university_id) {
+        const { data } = await supabase
+          .from("universities")
+          .select("id, name, cover_url, logo_url")
+          .eq("id", profile.university_id)
+          .maybeSingle();
+        university = data;
+      }
+      if (profile?.department_id) {
+        const { data } = await supabase
+          .from("departments")
+          .select("id, name, code")
+          .eq("id", profile.department_id)
+          .maybeSingle();
+        department = data;
+      }
+      if (profile?.semester_id) {
+        const { data } = await supabase
+          .from("semesters")
+          .select("id, number")
+          .eq("id", profile.semester_id)
+          .maybeSingle();
+        semester = data;
+      }
+
+      return { profile: (profile as Profile) ?? null, isAdmin, university, department, semester };
+    },
+  });
+}
