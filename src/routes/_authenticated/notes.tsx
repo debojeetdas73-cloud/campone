@@ -69,9 +69,7 @@ function NotesPage() {
         <div className="flex items-center justify-between">
           <div>
             <h1 className="font-display text-2xl font-semibold">Notes</h1>
-            <p className="text-sm text-muted-foreground">Shared within {" "}
-              <span className="text-foreground">{null ?? "your university"}</span>. Only your uploads can be edited.
-            </p>
+            <p className="text-sm text-muted-foreground">Shared within your university. Only your uploads can be edited.</p>
           </div>
           <Dialog open={open} onOpenChange={setOpen}>
             <DialogTrigger asChild>
