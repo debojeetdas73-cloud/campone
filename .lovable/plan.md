@@ -1,106 +1,73 @@
+# CampOne Phase 2 — Build Plan
 
-# CampOne — v1 (Core MVP)
+Based on your answers: full CRUD for all 5 new modules, cross-department viewing (owner-only edit), 3 new roles, header-only notification bell, plus admin-managed university/college links.
 
-You picked "Core MVP first" on TanStack Start (existing stack), Cloud White palette, Sora + Manrope, sidebar layout. I'll show 3 rendered design directions before building.
+## 1. Database migration (single migration)
 
-## Scope in v1
+New enum values on `app_role`: `dept_moderator`, `university_admin`, `content_contributor` (keeps existing `student`, `admin`).
 
-- Auth (email/password + Google) with a `profiles` table
-- University → Department → Semester selection flow after sign-in
-- Dashboard: welcome card, university cover, counts for every module (0 shown, never hidden)
-- **Notes** (upload, list, view, edit-own, delete-own) — free only in v1
-- **PYQ** (upload, list, view by subject/year, edit-own)
-- **Exam Routine** (view any dept, edit only own dept)
-- **CGPA Calculator** (SGPA + CGPA + credits, PDF export)
-- Notification bell (schema + basic list; realtime wiring deferred)
-- Admin panel: manage Universities, Departments, Semesters, Subjects (bare-bones)
-- Cloud White light theme + dark mode toggle, sidebar nav, responsive
-- Strict data isolation: every read is scoped to the user's `university_id` via RLS
+New tables (all with per-university RLS, `created_at`/`updated_at`, GRANTs):
+- `role_assignments` — user_id, role, university_id (nullable), department_id (nullable), granted_by.
+- `projects` — title, description, tech_stack[], github_url, demo_url, owner_id, university_id, department_id, cover_url.
+- `internships` — title, company, location, stipend, apply_url, deadline, description, posted_by, university_id.
+- `marketplace_items` — title, description, price, category, condition, images[], seller_id, status, university_id.
+- `lost_found` — type (lost/found), title, description, location, contact, image_url, status, reporter_id, university_id.
+- `downloads` — title, description, category, file_url, file_size, uploader_id, university_id, department_id.
+- `university_links` — university_id, title, url, category (portal / library / results / academic / other), icon, description, added_by. Admin-managed; visible to all users of that university.
 
-## Explicitly out of scope for v1 (later iterations)
+Extend `notes`/`pyqs` RLS: SELECT for any row in caller's university; UPDATE/DELETE only for owner OR dept_moderator OR university_admin OR super admin.
 
-Internships, Marketplace, Sell/Buy Books, Lost & Found, Events, Downloads, University Links, Project Ideas, Chat, UPI payments/paid notes, cropper, camera capture, PWA/offline, full realtime, advanced admin analytics, department moderators. The dashboard shows "0" cards for these so the layout matches the final product.
+## 2. Role management UI (`/admin/roles`)
 
-## Fix the broken build first
+- Search user by email → shows current roles as chips.
+- Assign dialog: pick role; if `dept_moderator` pick department; if `university_admin` pick university.
+- Live permissions-preview panel.
+- Revoke button per assignment.
 
-Async build failed because `@supabase/supabase-js` isn't installed. First step of build mode: `bun add @supabase/supabase-js`.
+Backed by `role_assignments` and a new `has_scoped_role(user, role, uni, dept)` SECURITY DEFINER function used in RLS.
 
-## Design step (before I write app code)
+## 3. University links management (`/admin/links`)
 
-1. Generate 3 rendered design directions locked to Cloud White + Sora/Manrope + sidebar, varying composition/density/hierarchy. Reference: the OFSPACE screenshot (calendar/schedule feel, right-rail mini-calendar, soft cards).
-2. You pick one. I implement composition + tokens verbatim from the pick.
+- Admin & university_admin only.
+- Table of links per university with add/edit/delete.
+- Fields: title, URL (validated), category, optional description, icon (lucide name).
+- Public read within university on the dashboard as a "University Portal" card grid with clickable link tiles.
 
-## Data model (Supabase)
+## 4. Sidebar & new routes
 
-Tables (all in `public`, all RLS-enabled, all with GRANTs, plus `created_at`/`updated_at` + update trigger):
+Sidebar: Dashboard, Notes, PYQ, Exam Routine, Projects, Internships, Marketplace, Lost & Found, Downloads, University Links, CGPA, Profile, Admin. Notifications sidebar item removed.
 
-- `universities` (name, slug, cover_url, logo_url, website, address, description)
-- `departments` (university_id, name, code)
-- `semesters` (department_id, number)  — 1..N per dept
-- `subjects` (department_id, semester_id, name, code)
-- `profiles` (user_id PK→auth.users, full_name, avatar_url, university_id, department_id, semester_id, email)
-- `user_roles` (user_id, role: 'admin' | 'student') — separate table + `has_role()` SECURITY DEFINER function
-- `notes` (uploader_id, university_id, department_id, semester_id, subject_id, title, description, pdf_url, is_free)
-- `pyqs` (uploader_id, university_id, department_id, semester_id, subject_id, year, pdf_url)
-- `exam_routines` (uploader_id, university_id, department_id, semester_id, title, start_date, end_date, payload jsonb)
-- `notifications` (user_id, university_id, title, body, read_at)
+Each new module: list with cards + filters + search, create dialog, owner edit, delete for owner + moderator. New storage buckets: `project-assets`, `marketplace-images`, `lost-found-images`, `downloads-files`.
 
-Storage buckets: `notes-pdfs`, `pyq-pdfs`, `university-assets` (private for PDFs, public for university cover/logo).
+## 5. Redesigned pages
 
-## RLS isolation rules
+- **Exam Routine** (sample 1): week grid Mon–Sun × 09:00–18:00, color-coded exam blocks, week nav, mini month calendar right rail, exam-syllabus cards below.
+- **Profile** (sample 2): two-column dark layout — left avatar card with Camera / Gallery upload tiles, right form (Full name, Roll, Semester, Bio, Save).
+- **CGPA Counter** (sample 3): large "Current CGPA 0.00" hero card left, semesters list right with empty-state numeral, Semester/SGPA/Credits inputs stacked below hero.
 
-For every content table (`notes`, `pyqs`, `exam_routines`, `notifications`):
-- SELECT: `university_id = (select university_id from profiles where user_id = auth.uid())`
-- INSERT: same, plus `uploader_id = auth.uid()`
-- UPDATE/DELETE: `uploader_id = auth.uid()` OR `has_role(auth.uid(), 'admin')`
-- `exam_routines` UPDATE additionally requires matching `department_id` of the caller (or admin)
+## 6. Cross-department viewing (Notes / PYQ / Exam Routine)
 
-Reference tables (`universities`, `departments`, `semesters`, `subjects`) are readable by any authenticated user (needed for the selection flow), writable only by admin. Anonymous access disabled everywhere.
+- Department dropdown (default = own dept, options = all depts in user's university).
+- Shows all rows for selected dept. Edit/Delete render only when owner or moderator/admin.
+- Row cards show uploader name + department badge.
 
-## Server surface
+## 7. Header search + notification bell
 
-- Auth-required list/get queries via `createServerFn` + `requireSupabaseAuth`, using `context.supabase` so RLS scopes naturally.
-- No edge functions. No paid-notes flow in v1.
-- Uploads use signed URLs from a server fn (validates size/mimetype).
+- Command-palette search (`⌘K` / click): parallel queries across notes, pyqs, subjects, projects, internships, downloads, university_links in the user's university, grouped results, navigation on select.
+- Bell popover: recent unread notifications, mark-as-read on click, realtime subscription, unread badge. No separate page.
 
-## Routes
+## Technical notes
 
-```text
-/                              Landing (hero, features, CTA)
-/auth                          Sign in / Sign up (email + Google)
-/auth/callback                 OAuth return
-/onboarding                    University → Department → Semester (post-signup)
-/_authenticated/dashboard      Dashboard
-/_authenticated/notes          List + upload + detail modal
-/_authenticated/pyq            List + upload + detail
-/_authenticated/exam-routine   View any dept; edit own dept
-/_authenticated/cgpa           Calculator + PDF export
-/_authenticated/profile        Profile + settings (theme toggle here)
-/_authenticated/admin          Admin panel (universities/departments/semesters/subjects)
-```
+- All new tables: `GRANT SELECT,INSERT,UPDATE,DELETE ... TO authenticated`, `GRANT ALL ... TO service_role`, RLS enabled, policies via `current_university_id()` + owner check + `has_role` / `has_scoped_role`.
+- `university_links` write policies: only `admin` or `university_admin` for that university.
+- Storage buckets private; signed URLs on read.
+- Bell uses realtime channel on `notifications` filtered by `user_id`.
+- Framer Motion kept minimal (list stagger + card hover).
 
-Protected routes live under `_authenticated/` (integration-managed gate). Google OAuth via `lovable.auth.signInWithOAuth('google', …)` — I'll also call `supabase--configure_social_auth` in the same turn.
+## Out of scope for this pass
 
-## SEO / head
+- Payments / paid notes.
+- Email/push notifications (only in-app bell).
+- Moderator approval queues (direct delete; approval workflow deferred).
 
-Distinct `head()` on `/`, `/auth`, and each public route. `og:image` only on leaves that have real hero art.
-
-## Order of work in build mode
-
-1. Install `@supabase/supabase-js`, verify build passes.
-2. Run migration: create all tables + roles + GRANTs + RLS + policies + storage buckets.
-3. Configure Google auth.
-4. Generate 3 design directions → you pick.
-5. Design tokens into `src/styles.css` (Cloud White, Sora/Manrope via `<link>` in `__root.tsx`, `@theme` tokens, dark-mode `@custom-variant`).
-6. Landing + auth pages.
-7. Onboarding flow.
-8. Sidebar shell + dashboard.
-9. Notes → PYQ → Exam Routine → CGPA.
-10. Admin panel.
-11. Verify: build, typecheck, a Playwright smoke pass on sign-in → onboarding → dashboard.
-
-## What I need from you to start
-
-- Approve this plan.
-- Seed data: give me 1–2 university names + a couple of departments + a few subjects per semester so onboarding isn't empty. If you skip this, I'll seed "Dibrugarh University" and "Tezpur University" with CSE/ME/EE, semesters 1–8, and placeholder subjects.
-- For Google login to actually work end-to-end, you'll need to add credentials in the Supabase dashboard after I enable the provider — I'll link you.
+Shall I proceed?
