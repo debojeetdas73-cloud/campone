@@ -4,6 +4,7 @@ import {
   SidebarContent,
   SidebarGroup,
   SidebarGroupContent,
+  SidebarGroupLabel,
   SidebarMenu,
   SidebarMenuButton,
   SidebarMenuItem,
@@ -21,18 +22,32 @@ import {
   Shield,
   LogOut,
   GraduationCap,
+  Lightbulb,
+  Briefcase,
+  ShoppingBag,
+  Search,
+  Download,
+  Link as LinkIcon,
 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useProfile } from "@/hooks/use-profile";
 import { useQueryClient } from "@tanstack/react-query";
 
-const items = [
+const primary = [
   { title: "Dashboard", url: "/dashboard", icon: LayoutDashboard },
   { title: "Notes", url: "/notes", icon: BookOpen },
   { title: "PYQ", url: "/pyq", icon: FileText },
   { title: "Exam Routine", url: "/exam-routine", icon: CalendarDays },
-  { title: "CGPA Calculator", url: "/cgpa", icon: Calculator },
-  { title: "Profile", url: "/profile", icon: User },
+  { title: "CGPA", url: "/cgpa", icon: Calculator },
+] as const;
+
+const community = [
+  { title: "Projects", url: "/projects", icon: Lightbulb },
+  { title: "Internships", url: "/internships", icon: Briefcase },
+  { title: "Marketplace", url: "/marketplace", icon: ShoppingBag },
+  { title: "Lost & Found", url: "/lost-found", icon: Search },
+  { title: "Downloads", url: "/downloads", icon: Download },
+  { title: "Uni Links", url: "/university-links", icon: LinkIcon },
 ] as const;
 
 export function AppSidebar() {
@@ -50,6 +65,21 @@ export function AppSidebar() {
     navigate({ to: "/auth", replace: true });
   }
 
+  const renderItems = (items: readonly { title: string; url: string; icon: typeof LayoutDashboard }[]) =>
+    items.map((item) => {
+      const active = pathname === item.url || pathname.startsWith(item.url + "/");
+      return (
+        <SidebarMenuItem key={item.url}>
+          <SidebarMenuButton asChild isActive={active}>
+            <Link to={item.url} className="flex items-center gap-2">
+              <item.icon className="h-4 w-4" />
+              {!collapsed && <span>{item.title}</span>}
+            </Link>
+          </SidebarMenuButton>
+        </SidebarMenuItem>
+      );
+    });
+
   return (
     <Sidebar collapsible="icon">
       <SidebarHeader className="p-4">
@@ -62,21 +92,29 @@ export function AppSidebar() {
       </SidebarHeader>
       <SidebarContent>
         <SidebarGroup>
+          {!collapsed && <SidebarGroupLabel>Academic</SidebarGroupLabel>}
+          <SidebarGroupContent>
+            <SidebarMenu>{renderItems(primary)}</SidebarMenu>
+          </SidebarGroupContent>
+        </SidebarGroup>
+        <SidebarGroup>
+          {!collapsed && <SidebarGroupLabel>Community</SidebarGroupLabel>}
+          <SidebarGroupContent>
+            <SidebarMenu>{renderItems(community)}</SidebarMenu>
+          </SidebarGroupContent>
+        </SidebarGroup>
+        <SidebarGroup>
+          {!collapsed && <SidebarGroupLabel>Account</SidebarGroupLabel>}
           <SidebarGroupContent>
             <SidebarMenu>
-              {items.map((item) => {
-                const active = pathname === item.url || pathname.startsWith(item.url + "/");
-                return (
-                  <SidebarMenuItem key={item.url}>
-                    <SidebarMenuButton asChild isActive={active}>
-                      <Link to={item.url} className="flex items-center gap-2">
-                        <item.icon className="h-4 w-4" />
-                        {!collapsed && <span>{item.title}</span>}
-                      </Link>
-                    </SidebarMenuButton>
-                  </SidebarMenuItem>
-                );
-              })}
+              <SidebarMenuItem>
+                <SidebarMenuButton asChild isActive={pathname.startsWith("/profile")}>
+                  <Link to="/profile" className="flex items-center gap-2">
+                    <User className="h-4 w-4" />
+                    {!collapsed && <span>Profile</span>}
+                  </Link>
+                </SidebarMenuButton>
+              </SidebarMenuItem>
               {data?.isAdmin && (
                 <SidebarMenuItem>
                   <SidebarMenuButton asChild isActive={pathname.startsWith("/admin")}>

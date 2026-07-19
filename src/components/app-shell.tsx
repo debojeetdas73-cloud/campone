@@ -1,10 +1,11 @@
 import type { ReactNode } from "react";
 import { SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
 import { AppSidebar } from "@/components/app-sidebar";
-import { Bell, Search } from "lucide-react";
 import { useProfile } from "@/hooks/use-profile";
-import { Avatar, AvatarFallback } from "@/components/ui/avatar";
-import { Input } from "@/components/ui/input";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { NotificationBell } from "@/components/notification-bell";
+import { GlobalSearch } from "@/components/global-search";
+import { Link } from "@tanstack/react-router";
 
 export function AppShell({ children, title }: { children: ReactNode; title?: string }) {
   const { data } = useProfile();
@@ -24,20 +25,14 @@ export function AppShell({ children, title }: { children: ReactNode; title?: str
             <SidebarTrigger />
             {title && <h1 className="font-display text-base font-semibold">{title}</h1>}
             <div className="flex-1" />
-            <div className="relative hidden md:block w-72">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-              <Input placeholder="Search" className="pl-9 h-9" />
-            </div>
-            <button
-              type="button"
-              className="h-9 w-9 rounded-md hover:bg-accent flex items-center justify-center text-muted-foreground"
-              aria-label="Notifications"
-            >
-              <Bell className="h-4 w-4" />
-            </button>
-            <Avatar className="h-8 w-8">
-              <AvatarFallback className="text-xs">{initials}</AvatarFallback>
-            </Avatar>
+            <GlobalSearch />
+            <NotificationBell />
+            <Link to="/profile" className="rounded-full">
+              <Avatar className="h-8 w-8">
+                {data?.profile?.avatar_url && <AvatarImage src={data.profile.avatar_url} />}
+                <AvatarFallback className="text-xs">{initials}</AvatarFallback>
+              </Avatar>
+            </Link>
           </header>
           <main className="flex-1 overflow-y-auto">{children}</main>
         </div>

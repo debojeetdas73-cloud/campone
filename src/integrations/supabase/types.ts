@@ -450,10 +450,13 @@ export type Database = {
       profiles: {
         Row: {
           avatar_url: string | null
+          bio: string | null
           created_at: string
           department_id: string | null
           email: string | null
           full_name: string | null
+          phone: string | null
+          roll_number: string | null
           semester_id: string | null
           university_id: string | null
           updated_at: string
@@ -461,10 +464,13 @@ export type Database = {
         }
         Insert: {
           avatar_url?: string | null
+          bio?: string | null
           created_at?: string
           department_id?: string | null
           email?: string | null
           full_name?: string | null
+          phone?: string | null
+          roll_number?: string | null
           semester_id?: string | null
           university_id?: string | null
           updated_at?: string
@@ -472,10 +478,13 @@ export type Database = {
         }
         Update: {
           avatar_url?: string | null
+          bio?: string | null
           created_at?: string
           department_id?: string | null
           email?: string | null
           full_name?: string | null
+          phone?: string | null
+          roll_number?: string | null
           semester_id?: string | null
           university_id?: string | null
           updated_at?: string
