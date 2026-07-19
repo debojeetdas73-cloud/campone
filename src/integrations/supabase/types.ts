@@ -49,6 +49,63 @@ export type Database = {
           },
         ]
       }
+      downloads: {
+        Row: {
+          category: string | null
+          created_at: string
+          department_id: string | null
+          description: string | null
+          file_size: number | null
+          file_url: string
+          id: string
+          title: string
+          university_id: string
+          updated_at: string
+          uploader_id: string
+        }
+        Insert: {
+          category?: string | null
+          created_at?: string
+          department_id?: string | null
+          description?: string | null
+          file_size?: number | null
+          file_url: string
+          id?: string
+          title: string
+          university_id: string
+          updated_at?: string
+          uploader_id: string
+        }
+        Update: {
+          category?: string | null
+          created_at?: string
+          department_id?: string | null
+          description?: string | null
+          file_size?: number | null
+          file_url?: string
+          id?: string
+          title?: string
+          university_id?: string
+          updated_at?: string
+          uploader_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "downloads_department_id_fkey"
+            columns: ["department_id"]
+            isOneToOne: false
+            referencedRelation: "departments"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "downloads_university_id_fkey"
+            columns: ["university_id"]
+            isOneToOne: false
+            referencedRelation: "universities"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       exam_routines: {
         Row: {
           created_at: string
@@ -106,6 +163,168 @@ export type Database = {
           },
           {
             foreignKeyName: "exam_routines_university_id_fkey"
+            columns: ["university_id"]
+            isOneToOne: false
+            referencedRelation: "universities"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      internships: {
+        Row: {
+          apply_url: string | null
+          company: string
+          created_at: string
+          deadline: string | null
+          description: string | null
+          id: string
+          location: string | null
+          posted_by: string
+          stipend: string | null
+          title: string
+          university_id: string
+          updated_at: string
+        }
+        Insert: {
+          apply_url?: string | null
+          company: string
+          created_at?: string
+          deadline?: string | null
+          description?: string | null
+          id?: string
+          location?: string | null
+          posted_by: string
+          stipend?: string | null
+          title: string
+          university_id: string
+          updated_at?: string
+        }
+        Update: {
+          apply_url?: string | null
+          company?: string
+          created_at?: string
+          deadline?: string | null
+          description?: string | null
+          id?: string
+          location?: string | null
+          posted_by?: string
+          stipend?: string | null
+          title?: string
+          university_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "internships_university_id_fkey"
+            columns: ["university_id"]
+            isOneToOne: false
+            referencedRelation: "universities"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      lost_found: {
+        Row: {
+          contact: string | null
+          created_at: string
+          description: string | null
+          id: string
+          image_url: string | null
+          location: string | null
+          reporter_id: string
+          status: string
+          title: string
+          type: string
+          university_id: string
+          updated_at: string
+        }
+        Insert: {
+          contact?: string | null
+          created_at?: string
+          description?: string | null
+          id?: string
+          image_url?: string | null
+          location?: string | null
+          reporter_id: string
+          status?: string
+          title: string
+          type: string
+          university_id: string
+          updated_at?: string
+        }
+        Update: {
+          contact?: string | null
+          created_at?: string
+          description?: string | null
+          id?: string
+          image_url?: string | null
+          location?: string | null
+          reporter_id?: string
+          status?: string
+          title?: string
+          type?: string
+          university_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "lost_found_university_id_fkey"
+            columns: ["university_id"]
+            isOneToOne: false
+            referencedRelation: "universities"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      marketplace_items: {
+        Row: {
+          category: string | null
+          condition: string | null
+          contact: string | null
+          created_at: string
+          description: string | null
+          id: string
+          images: string[]
+          price: number
+          seller_id: string
+          status: string
+          title: string
+          university_id: string
+          updated_at: string
+        }
+        Insert: {
+          category?: string | null
+          condition?: string | null
+          contact?: string | null
+          created_at?: string
+          description?: string | null
+          id?: string
+          images?: string[]
+          price?: number
+          seller_id: string
+          status?: string
+          title: string
+          university_id: string
+          updated_at?: string
+        }
+        Update: {
+          category?: string | null
+          condition?: string | null
+          contact?: string | null
+          created_at?: string
+          description?: string | null
+          id?: string
+          images?: string[]
+          price?: number
+          seller_id?: string
+          status?: string
+          title?: string
+          university_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "marketplace_items_university_id_fkey"
             columns: ["university_id"]
             isOneToOne: false
             referencedRelation: "universities"
@@ -286,6 +505,66 @@ export type Database = {
           },
         ]
       }
+      projects: {
+        Row: {
+          cover_url: string | null
+          created_at: string
+          demo_url: string | null
+          department_id: string | null
+          description: string | null
+          github_url: string | null
+          id: string
+          owner_id: string
+          tech_stack: string[]
+          title: string
+          university_id: string
+          updated_at: string
+        }
+        Insert: {
+          cover_url?: string | null
+          created_at?: string
+          demo_url?: string | null
+          department_id?: string | null
+          description?: string | null
+          github_url?: string | null
+          id?: string
+          owner_id: string
+          tech_stack?: string[]
+          title: string
+          university_id: string
+          updated_at?: string
+        }
+        Update: {
+          cover_url?: string | null
+          created_at?: string
+          demo_url?: string | null
+          department_id?: string | null
+          description?: string | null
+          github_url?: string | null
+          id?: string
+          owner_id?: string
+          tech_stack?: string[]
+          title?: string
+          university_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "projects_department_id_fkey"
+            columns: ["department_id"]
+            isOneToOne: false
+            referencedRelation: "departments"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "projects_university_id_fkey"
+            columns: ["university_id"]
+            isOneToOne: false
+            referencedRelation: "universities"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       pyqs: {
         Row: {
           created_at: string
@@ -347,6 +626,51 @@ export type Database = {
           },
           {
             foreignKeyName: "pyqs_university_id_fkey"
+            columns: ["university_id"]
+            isOneToOne: false
+            referencedRelation: "universities"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      role_assignments: {
+        Row: {
+          created_at: string
+          department_id: string | null
+          granted_by: string | null
+          id: string
+          role: Database["public"]["Enums"]["app_role"]
+          university_id: string | null
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          department_id?: string | null
+          granted_by?: string | null
+          id?: string
+          role: Database["public"]["Enums"]["app_role"]
+          university_id?: string | null
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          department_id?: string | null
+          granted_by?: string | null
+          id?: string
+          role?: Database["public"]["Enums"]["app_role"]
+          university_id?: string | null
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "role_assignments_department_id_fkey"
+            columns: ["department_id"]
+            isOneToOne: false
+            referencedRelation: "departments"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "role_assignments_university_id_fkey"
             columns: ["university_id"]
             isOneToOne: false
             referencedRelation: "universities"
@@ -470,6 +794,53 @@ export type Database = {
         }
         Relationships: []
       }
+      university_links: {
+        Row: {
+          added_by: string | null
+          category: string
+          created_at: string
+          description: string | null
+          icon: string | null
+          id: string
+          title: string
+          university_id: string
+          updated_at: string
+          url: string
+        }
+        Insert: {
+          added_by?: string | null
+          category?: string
+          created_at?: string
+          description?: string | null
+          icon?: string | null
+          id?: string
+          title: string
+          university_id: string
+          updated_at?: string
+          url: string
+        }
+        Update: {
+          added_by?: string | null
+          category?: string
+          created_at?: string
+          description?: string | null
+          icon?: string | null
+          id?: string
+          title?: string
+          university_id?: string
+          updated_at?: string
+          url?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "university_links_university_id_fkey"
+            columns: ["university_id"]
+            isOneToOne: false
+            referencedRelation: "universities"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       user_roles: {
         Row: {
           created_at: string
@@ -501,6 +872,15 @@ export type Database = {
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
+          _user_id: string
+        }
+        Returns: boolean
+      }
+      has_scoped_role: {
+        Args: {
+          _department: string
+          _role: Database["public"]["Enums"]["app_role"]
+          _university: string
           _user_id: string
         }
         Returns: boolean
