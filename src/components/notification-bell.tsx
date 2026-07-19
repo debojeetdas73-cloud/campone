@@ -12,7 +12,7 @@ type Notification = {
   body: string | null;
   created_at: string;
   read_at: string | null;
-  link: string | null;
+  
 };
 
 export function NotificationBell() {
@@ -24,7 +24,7 @@ export function NotificationBell() {
     queryFn: async () => {
       const { data, error } = await supabase
         .from("notifications")
-        .select("id, title, body, created_at, read_at, link")
+        .select("id, title, body, created_at, read_at")
         .order("created_at", { ascending: false })
         .limit(20);
       if (error) throw error;
