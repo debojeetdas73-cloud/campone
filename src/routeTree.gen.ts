@@ -12,11 +12,17 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AuthenticatedUniversityLinksRouteImport } from './routes/_authenticated/university-links'
 import { Route as AuthenticatedPyqRouteImport } from './routes/_authenticated/pyq'
+import { Route as AuthenticatedProjectsRouteImport } from './routes/_authenticated/projects'
 import { Route as AuthenticatedProfileRouteImport } from './routes/_authenticated/profile'
 import { Route as AuthenticatedOnboardingRouteImport } from './routes/_authenticated/onboarding'
 import { Route as AuthenticatedNotesRouteImport } from './routes/_authenticated/notes'
+import { Route as AuthenticatedMarketplaceRouteImport } from './routes/_authenticated/marketplace'
+import { Route as AuthenticatedLostFoundRouteImport } from './routes/_authenticated/lost-found'
+import { Route as AuthenticatedInternshipsRouteImport } from './routes/_authenticated/internships'
 import { Route as AuthenticatedExamRoutineRouteImport } from './routes/_authenticated/exam-routine'
+import { Route as AuthenticatedDownloadsRouteImport } from './routes/_authenticated/downloads'
 import { Route as AuthenticatedDashboardRouteImport } from './routes/_authenticated/dashboard'
 import { Route as AuthenticatedCgpaRouteImport } from './routes/_authenticated/cgpa'
 import { Route as AuthenticatedAdminRouteImport } from './routes/_authenticated/admin'
@@ -35,9 +41,20 @@ const IndexRoute = IndexRouteImport.update({
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AuthenticatedUniversityLinksRoute =
+  AuthenticatedUniversityLinksRouteImport.update({
+    id: '/university-links',
+    path: '/university-links',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedPyqRoute = AuthenticatedPyqRouteImport.update({
   id: '/pyq',
   path: '/pyq',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedProjectsRoute = AuthenticatedProjectsRouteImport.update({
+  id: '/projects',
+  path: '/projects',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
 const AuthenticatedProfileRoute = AuthenticatedProfileRouteImport.update({
@@ -55,12 +72,34 @@ const AuthenticatedNotesRoute = AuthenticatedNotesRouteImport.update({
   path: '/notes',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedMarketplaceRoute =
+  AuthenticatedMarketplaceRouteImport.update({
+    id: '/marketplace',
+    path: '/marketplace',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedLostFoundRoute = AuthenticatedLostFoundRouteImport.update({
+  id: '/lost-found',
+  path: '/lost-found',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedInternshipsRoute =
+  AuthenticatedInternshipsRouteImport.update({
+    id: '/internships',
+    path: '/internships',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedExamRoutineRoute =
   AuthenticatedExamRoutineRouteImport.update({
     id: '/exam-routine',
     path: '/exam-routine',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const AuthenticatedDownloadsRoute = AuthenticatedDownloadsRouteImport.update({
+  id: '/downloads',
+  path: '/downloads',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const AuthenticatedDashboardRoute = AuthenticatedDashboardRouteImport.update({
   id: '/dashboard',
   path: '/dashboard',
@@ -83,11 +122,17 @@ export interface FileRoutesByFullPath {
   '/admin': typeof AuthenticatedAdminRoute
   '/cgpa': typeof AuthenticatedCgpaRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
+  '/downloads': typeof AuthenticatedDownloadsRoute
   '/exam-routine': typeof AuthenticatedExamRoutineRoute
+  '/internships': typeof AuthenticatedInternshipsRoute
+  '/lost-found': typeof AuthenticatedLostFoundRoute
+  '/marketplace': typeof AuthenticatedMarketplaceRoute
   '/notes': typeof AuthenticatedNotesRoute
   '/onboarding': typeof AuthenticatedOnboardingRoute
   '/profile': typeof AuthenticatedProfileRoute
+  '/projects': typeof AuthenticatedProjectsRoute
   '/pyq': typeof AuthenticatedPyqRoute
+  '/university-links': typeof AuthenticatedUniversityLinksRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -95,11 +140,17 @@ export interface FileRoutesByTo {
   '/admin': typeof AuthenticatedAdminRoute
   '/cgpa': typeof AuthenticatedCgpaRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
+  '/downloads': typeof AuthenticatedDownloadsRoute
   '/exam-routine': typeof AuthenticatedExamRoutineRoute
+  '/internships': typeof AuthenticatedInternshipsRoute
+  '/lost-found': typeof AuthenticatedLostFoundRoute
+  '/marketplace': typeof AuthenticatedMarketplaceRoute
   '/notes': typeof AuthenticatedNotesRoute
   '/onboarding': typeof AuthenticatedOnboardingRoute
   '/profile': typeof AuthenticatedProfileRoute
+  '/projects': typeof AuthenticatedProjectsRoute
   '/pyq': typeof AuthenticatedPyqRoute
+  '/university-links': typeof AuthenticatedUniversityLinksRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -109,11 +160,17 @@ export interface FileRoutesById {
   '/_authenticated/admin': typeof AuthenticatedAdminRoute
   '/_authenticated/cgpa': typeof AuthenticatedCgpaRoute
   '/_authenticated/dashboard': typeof AuthenticatedDashboardRoute
+  '/_authenticated/downloads': typeof AuthenticatedDownloadsRoute
   '/_authenticated/exam-routine': typeof AuthenticatedExamRoutineRoute
+  '/_authenticated/internships': typeof AuthenticatedInternshipsRoute
+  '/_authenticated/lost-found': typeof AuthenticatedLostFoundRoute
+  '/_authenticated/marketplace': typeof AuthenticatedMarketplaceRoute
   '/_authenticated/notes': typeof AuthenticatedNotesRoute
   '/_authenticated/onboarding': typeof AuthenticatedOnboardingRoute
   '/_authenticated/profile': typeof AuthenticatedProfileRoute
+  '/_authenticated/projects': typeof AuthenticatedProjectsRoute
   '/_authenticated/pyq': typeof AuthenticatedPyqRoute
+  '/_authenticated/university-links': typeof AuthenticatedUniversityLinksRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -123,11 +180,17 @@ export interface FileRouteTypes {
     | '/admin'
     | '/cgpa'
     | '/dashboard'
+    | '/downloads'
     | '/exam-routine'
+    | '/internships'
+    | '/lost-found'
+    | '/marketplace'
     | '/notes'
     | '/onboarding'
     | '/profile'
+    | '/projects'
     | '/pyq'
+    | '/university-links'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -135,11 +198,17 @@ export interface FileRouteTypes {
     | '/admin'
     | '/cgpa'
     | '/dashboard'
+    | '/downloads'
     | '/exam-routine'
+    | '/internships'
+    | '/lost-found'
+    | '/marketplace'
     | '/notes'
     | '/onboarding'
     | '/profile'
+    | '/projects'
     | '/pyq'
+    | '/university-links'
   id:
     | '__root__'
     | '/'
@@ -148,11 +217,17 @@ export interface FileRouteTypes {
     | '/_authenticated/admin'
     | '/_authenticated/cgpa'
     | '/_authenticated/dashboard'
+    | '/_authenticated/downloads'
     | '/_authenticated/exam-routine'
+    | '/_authenticated/internships'
+    | '/_authenticated/lost-found'
+    | '/_authenticated/marketplace'
     | '/_authenticated/notes'
     | '/_authenticated/onboarding'
     | '/_authenticated/profile'
+    | '/_authenticated/projects'
     | '/_authenticated/pyq'
+    | '/_authenticated/university-links'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -184,11 +259,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/_authenticated/university-links': {
+      id: '/_authenticated/university-links'
+      path: '/university-links'
+      fullPath: '/university-links'
+      preLoaderRoute: typeof AuthenticatedUniversityLinksRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/pyq': {
       id: '/_authenticated/pyq'
       path: '/pyq'
       fullPath: '/pyq'
       preLoaderRoute: typeof AuthenticatedPyqRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/projects': {
+      id: '/_authenticated/projects'
+      path: '/projects'
+      fullPath: '/projects'
+      preLoaderRoute: typeof AuthenticatedProjectsRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/profile': {
@@ -212,11 +301,39 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedNotesRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/marketplace': {
+      id: '/_authenticated/marketplace'
+      path: '/marketplace'
+      fullPath: '/marketplace'
+      preLoaderRoute: typeof AuthenticatedMarketplaceRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/lost-found': {
+      id: '/_authenticated/lost-found'
+      path: '/lost-found'
+      fullPath: '/lost-found'
+      preLoaderRoute: typeof AuthenticatedLostFoundRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/internships': {
+      id: '/_authenticated/internships'
+      path: '/internships'
+      fullPath: '/internships'
+      preLoaderRoute: typeof AuthenticatedInternshipsRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/exam-routine': {
       id: '/_authenticated/exam-routine'
       path: '/exam-routine'
       fullPath: '/exam-routine'
       preLoaderRoute: typeof AuthenticatedExamRoutineRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/downloads': {
+      id: '/_authenticated/downloads'
+      path: '/downloads'
+      fullPath: '/downloads'
+      preLoaderRoute: typeof AuthenticatedDownloadsRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/dashboard': {
@@ -247,22 +364,34 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedAdminRoute: typeof AuthenticatedAdminRoute
   AuthenticatedCgpaRoute: typeof AuthenticatedCgpaRoute
   AuthenticatedDashboardRoute: typeof AuthenticatedDashboardRoute
+  AuthenticatedDownloadsRoute: typeof AuthenticatedDownloadsRoute
   AuthenticatedExamRoutineRoute: typeof AuthenticatedExamRoutineRoute
+  AuthenticatedInternshipsRoute: typeof AuthenticatedInternshipsRoute
+  AuthenticatedLostFoundRoute: typeof AuthenticatedLostFoundRoute
+  AuthenticatedMarketplaceRoute: typeof AuthenticatedMarketplaceRoute
   AuthenticatedNotesRoute: typeof AuthenticatedNotesRoute
   AuthenticatedOnboardingRoute: typeof AuthenticatedOnboardingRoute
   AuthenticatedProfileRoute: typeof AuthenticatedProfileRoute
+  AuthenticatedProjectsRoute: typeof AuthenticatedProjectsRoute
   AuthenticatedPyqRoute: typeof AuthenticatedPyqRoute
+  AuthenticatedUniversityLinksRoute: typeof AuthenticatedUniversityLinksRoute
 }
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedAdminRoute: AuthenticatedAdminRoute,
   AuthenticatedCgpaRoute: AuthenticatedCgpaRoute,
   AuthenticatedDashboardRoute: AuthenticatedDashboardRoute,
+  AuthenticatedDownloadsRoute: AuthenticatedDownloadsRoute,
   AuthenticatedExamRoutineRoute: AuthenticatedExamRoutineRoute,
+  AuthenticatedInternshipsRoute: AuthenticatedInternshipsRoute,
+  AuthenticatedLostFoundRoute: AuthenticatedLostFoundRoute,
+  AuthenticatedMarketplaceRoute: AuthenticatedMarketplaceRoute,
   AuthenticatedNotesRoute: AuthenticatedNotesRoute,
   AuthenticatedOnboardingRoute: AuthenticatedOnboardingRoute,
   AuthenticatedProfileRoute: AuthenticatedProfileRoute,
+  AuthenticatedProjectsRoute: AuthenticatedProjectsRoute,
   AuthenticatedPyqRoute: AuthenticatedPyqRoute,
+  AuthenticatedUniversityLinksRoute: AuthenticatedUniversityLinksRoute,
 }
 
 const AuthenticatedRouteRouteWithChildren =
