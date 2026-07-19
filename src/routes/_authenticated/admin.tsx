@@ -302,7 +302,7 @@ function RolesSection() {
     mutationFn: async () => {
       if (!selectedUser) throw new Error("Pick a user");
       const { error } = await supabase.from("role_assignments").insert({
-        user_id: selectedUser.user_id, role,
+        user_id: selectedUser.user_id, role: role as "admin" | "content_contributor" | "dept_moderator" | "student" | "university_admin",
         university_id: uni ?? null, department_id: dept ?? null,
       });
       if (error) throw error;
