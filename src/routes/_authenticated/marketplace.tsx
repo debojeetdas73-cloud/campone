@@ -145,7 +145,7 @@ function NewItemForm({ onDone }: { onDone: () => void }) {
         <div><Label>Condition</Label><Input value={state.condition} onChange={upd("condition")} /></div>
       </div>
       <div><Label>Contact</Label><Input value={state.contact} onChange={upd("contact")} placeholder="WhatsApp / email" /></div>
-      <div><Label>Photos</Label><ImageUploader bucket="marketplace-images" value={images} onChange={setImages} max={4} /></div>
+      <div><Label>Photos</Label><ImageUploader bucket="marketplace-images" userId={p?.profile?.user_id ?? ""} value={images} onChange={setImages} max={4} /></div>
       <Button type="submit" disabled={busy} className="w-full">{busy && <Loader2 className="h-4 w-4 mr-2 animate-spin" />}List</Button>
     </form>
   );
