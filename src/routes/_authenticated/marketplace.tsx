@@ -12,6 +12,8 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { ShoppingBag, Loader2, Plus, Trash2 } from "lucide-react";
 import { toast } from "sonner";
+import { ImageUploader } from "@/components/image-uploader";
+import { SignedImage } from "@/components/signed-image";
 
 export const Route = createFileRoute("/_authenticated/marketplace")({
   component: MarketplacePage,
@@ -28,7 +30,7 @@ function MarketplacePage() {
     queryFn: async () => {
       const { data, error } = await supabase
         .from("marketplace_items")
-        .select("id, seller_id, title, description, price, category, condition, contact, status, created_at")
+        .select("id, seller_id, title, description, price, category, condition, contact, status, images, created_at")
         .order("created_at", { ascending: false });
       if (error) throw error;
       return data ?? [];
