@@ -14,6 +14,8 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from 
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Search, Loader2, Plus, Trash2, CheckCircle2 } from "lucide-react";
 import { toast } from "sonner";
+import { ImageUploader } from "@/components/image-uploader";
+import { SignedImage } from "@/components/signed-image";
 
 export const Route = createFileRoute("/_authenticated/lost-found")({
   component: LostFoundPage,
@@ -30,7 +32,7 @@ function LostFoundPage() {
     queryFn: async () => {
       const { data, error } = await supabase
         .from("lost_found")
-        .select("id, reporter_id, type, title, description, location, contact, status, created_at")
+        .select("id, reporter_id, type, title, description, location, contact, status, image_url, created_at")
         .order("created_at", { ascending: false });
       if (error) throw error;
       return data ?? [];

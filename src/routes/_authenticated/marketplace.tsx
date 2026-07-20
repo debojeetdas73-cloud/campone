@@ -74,31 +74,29 @@ function MarketplacePage() {
             {filtered.map((n) => {
               const mine = n.seller_id === p?.profile?.user_id;
               return (
-                <Card key={n.id}>
+                <Card key={n.id} className="overflow-hidden">
+                  {n.images?.[0] ? (
+                    <SignedImage bucket="marketplace-images" path={n.images[0]} className="w-full h-40 object-cover" />
+                  ) : (
+                    <div className="w-full h-40 bg-secondary flex items-center justify-center"><ShoppingBag className="h-6 w-6 text-muted-foreground" /></div>
+                  )}
                   <CardContent className="p-4">
-                    <div className="flex items-start gap-3">
-                      <div className="h-9 w-9 rounded-lg bg-orange-500/10 text-orange-600 flex items-center justify-center shrink-0">
-                        <ShoppingBag className="h-4 w-4" />
-                      </div>
-                      <div className="min-w-0 flex-1">
-                        <div className="flex items-baseline justify-between gap-2">
-                          <div className="font-display font-semibold line-clamp-1">{n.title}</div>
-                          <div className="font-display font-semibold text-primary">₹{Number(n.price).toLocaleString()}</div>
-                        </div>
-                        {n.description && <p className="text-xs text-muted-foreground mt-1 line-clamp-2">{n.description}</p>}
-                        <div className="mt-2 flex gap-2 text-[10px]">
-                          {n.category && <span className="px-2 py-0.5 rounded-full bg-secondary">{n.category}</span>}
-                          {n.condition && <span className="px-2 py-0.5 rounded-full bg-secondary">{n.condition}</span>}
-                        </div>
-                        <div className="mt-3 flex items-center gap-2">
-                          {n.contact && <div className="text-xs text-muted-foreground">Contact: {n.contact}</div>}
-                          {mine && (
-                            <Button size="sm" variant="ghost" onClick={() => del.mutate(n.id)} className="text-destructive ml-auto">
-                              <Trash2 className="h-3.5 w-3.5" />
-                            </Button>
-                          )}
-                        </div>
-                      </div>
+                    <div className="flex items-baseline justify-between gap-2">
+                      <div className="font-display font-semibold line-clamp-1">{n.title}</div>
+                      <div className="font-display font-semibold text-primary">₹{Number(n.price).toLocaleString()}</div>
+                    </div>
+                    {n.description && <p className="text-xs text-muted-foreground mt-1 line-clamp-2">{n.description}</p>}
+                    <div className="mt-2 flex gap-2 text-[10px]">
+                      {n.category && <span className="px-2 py-0.5 rounded-full bg-secondary">{n.category}</span>}
+                      {n.condition && <span className="px-2 py-0.5 rounded-full bg-secondary">{n.condition}</span>}
+                    </div>
+                    <div className="mt-3 flex items-center gap-2">
+                      {n.contact && <div className="text-xs text-muted-foreground">Contact: {n.contact}</div>}
+                      {mine && (
+                        <Button size="sm" variant="ghost" onClick={() => del.mutate(n.id)} className="text-destructive ml-auto">
+                          <Trash2 className="h-3.5 w-3.5" />
+                        </Button>
+                      )}
                     </div>
                   </CardContent>
                 </Card>
@@ -114,6 +112,7 @@ function MarketplacePage() {
 function NewItemForm({ onDone }: { onDone: () => void }) {
   const { data: p } = useProfile();
   const [state, setState] = useState({ title: "", description: "", price: "0", category: "", condition: "Good", contact: "" });
+  const [images, setImages] = useState<string[]>([]);
   const [busy, setBusy] = useState(false);
 
   async function submit(e: React.FormEvent) {
@@ -127,13 +126,12 @@ function NewItemForm({ onDone }: { onDone: () => void }) {
         title: state.title, description: state.description || null,
         price: parseFloat(state.price) || 0, category: state.category || null,
         condition: state.condition || null, contact: state.contact || null,
+        images,
       });
       if (error) throw error;
-      toast.success("Listed");
-      onDone();
+      toast.success("Listed"); onDone();
     } catch (e) { toast.error((e as Error).message); } finally { setBusy(false); }
   }
-
   const upd = (k: keyof typeof state) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) =>
     setState((s) => ({ ...s, [k]: e.target.value }));
 
@@ -147,9 +145,8 @@ function NewItemForm({ onDone }: { onDone: () => void }) {
         <div><Label>Condition</Label><Input value={state.condition} onChange={upd("condition")} /></div>
       </div>
       <div><Label>Contact</Label><Input value={state.contact} onChange={upd("contact")} placeholder="WhatsApp / email" /></div>
-      <Button type="submit" disabled={busy} className="w-full">
-        {busy && <Loader2 className="h-4 w-4 mr-2 animate-spin" />}List
-      </Button>
+      <div><Label>Photos</Label><ImageUploader bucket="marketplace-images" value={images} onChange={setImages} max={4} /></div>
+      <Button type="submit" disabled={busy} className="w-full">{busy && <Loader2 className="h-4 w-4 mr-2 animate-spin" />}List</Button>
     </form>
   );
 }
