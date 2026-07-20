@@ -91,9 +91,13 @@ function LostFoundPage() {
               return (
                 <Card key={n.id} className={done ? "opacity-60" : ""}>
                   <CardContent className="p-4 flex items-start gap-3">
-                    <div className={`h-9 w-9 rounded-lg flex items-center justify-center shrink-0 ${isLost ? "bg-rose-500/10 text-rose-600" : "bg-emerald-500/10 text-emerald-600"}`}>
-                      <Search className="h-4 w-4" />
-                    </div>
+                    {n.image_url ? (
+                      <SignedImage bucket="lost-found-images" path={n.image_url} className="h-20 w-20 rounded-lg object-cover shrink-0" />
+                    ) : (
+                      <div className={`h-9 w-9 rounded-lg flex items-center justify-center shrink-0 ${isLost ? "bg-rose-500/10 text-rose-600" : "bg-emerald-500/10 text-emerald-600"}`}>
+                        <Search className="h-4 w-4" />
+                      </div>
+                    )}
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center gap-2">
                         <span className={`text-[10px] px-2 py-0.5 rounded-full uppercase font-semibold ${isLost ? "bg-rose-500/10 text-rose-600" : "bg-emerald-500/10 text-emerald-600"}`}>
@@ -131,6 +135,7 @@ function LostFoundPage() {
 function NewReportForm({ onDone }: { onDone: () => void }) {
   const { data: p } = useProfile();
   const [state, setState] = useState({ type: "lost", title: "", description: "", location: "", contact: "" });
+  const [images, setImages] = useState<string[]>([]);
   const [busy, setBusy] = useState(false);
 
   async function submit(e: React.FormEvent) {
@@ -144,10 +149,10 @@ function NewReportForm({ onDone }: { onDone: () => void }) {
         type: state.type,
         title: state.title, description: state.description || null,
         location: state.location || null, contact: state.contact || null,
+        image_url: images[0] ?? null,
       });
       if (error) throw error;
-      toast.success("Reported");
-      onDone();
+      toast.success("Reported"); onDone();
     } catch (e) { toast.error((e as Error).message); } finally { setBusy(false); }
   }
 
@@ -169,9 +174,8 @@ function NewReportForm({ onDone }: { onDone: () => void }) {
         <div><Label>Location</Label><Input value={state.location} onChange={(e) => setState((s) => ({ ...s, location: e.target.value }))} /></div>
         <div><Label>Contact</Label><Input value={state.contact} onChange={(e) => setState((s) => ({ ...s, contact: e.target.value }))} /></div>
       </div>
-      <Button type="submit" disabled={busy} className="w-full">
-        {busy && <Loader2 className="h-4 w-4 mr-2 animate-spin" />}Submit
-      </Button>
+      <div><Label>Photo</Label><ImageUploader bucket="lost-found-images" userId={p?.profile?.user_id ?? ""} value={images} onChange={setImages} max={1} /></div>
+      <Button type="submit" disabled={busy} className="w-full">{busy && <Loader2 className="h-4 w-4 mr-2 animate-spin" />}Submit</Button>
     </form>
   );
 }
