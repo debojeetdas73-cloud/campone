@@ -18,6 +18,7 @@ import {
   FileText,
   CalendarDays,
   Calculator,
+  ClipboardCheck,
   User,
   Shield,
   LogOut,
@@ -38,6 +39,7 @@ const primary = [
   { title: "Notes", url: "/notes", icon: BookOpen },
   { title: "PYQ", url: "/pyq", icon: FileText },
   { title: "Exam Routine", url: "/exam-routine", icon: CalendarDays },
+  { title: "Attendance", url: "/attendance", icon: ClipboardCheck },
   { title: "CGPA", url: "/cgpa", icon: Calculator },
 ] as const;
 
