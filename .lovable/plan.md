@@ -1,73 +1,89 @@
-# CampOne Phase 2 — Build Plan
 
-Based on your answers: full CRUD for all 5 new modules, cross-department viewing (owner-only edit), 3 new roles, header-only notification bell, plus admin-managed university/college links.
+# Phase 3 Build Plan
 
-## 1. Database migration (single migration)
+## 1. Colleges under Universities (+ independent colleges)
 
-New enum values on `app_role`: `dept_moderator`, `university_admin`, `content_contributor` (keeps existing `student`, `admin`).
+**Database migration**
+- New table `colleges` with `university_id UUID NULL` (nullable = independent college), `name`, `slug`, `code`, `logo_url`, `is_independent BOOL`.
+- Add `college_id UUID NULL` to: `profiles`, `departments`, `notes`, `pyqs`, `exam_routines`, `marketplace_items`, `lost_found`, `projects`, `internships`, `downloads`, `university_links`, `role_assignments`.
+- New helper `public.current_college_id()` (SECURITY INVOKER) returning profile's college.
+- Update RLS: content visible when `university_id` matches OR (independent) `college_id` matches. Edit still restricted to owner / scoped moderator / university_admin.
+- Grants + policies per public-schema rules.
 
-New tables (all with per-university RLS, `created_at`/`updated_at`, GRANTs):
-- `role_assignments` — user_id, role, university_id (nullable), department_id (nullable), granted_by.
-- `projects` — title, description, tech_stack[], github_url, demo_url, owner_id, university_id, department_id, cover_url.
-- `internships` — title, company, location, stipend, apply_url, deadline, description, posted_by, university_id.
-- `marketplace_items` — title, description, price, category, condition, images[], seller_id, status, university_id.
-- `lost_found` — type (lost/found), title, description, location, contact, image_url, status, reporter_id, university_id.
-- `downloads` — title, description, category, file_url, file_size, uploader_id, university_id, department_id.
-- `university_links` — university_id, title, url, category (portal / library / results / academic / other), icon, description, added_by. Admin-managed; visible to all users of that university.
+## 2. Auth / Login page — linked dropdowns
 
-Extend `notes`/`pyqs` RLS: SELECT for any row in caller's university; UPDATE/DELETE only for owner OR dept_moderator OR university_admin OR super admin.
+- `src/routes/auth.tsx`: on sign-up, show University dropdown → filters College dropdown (colleges where `university_id = selected` + independent colleges shown only when "Independent" chosen). Both saved to `raw_user_meta_data`.
+- Update `handle_new_user` trigger to persist `university_id` and `college_id` onto `profiles`.
+- Onboarding page (`onboarding.tsx`): same cascading + department picker filtered by college.
 
-## 2. Role management UI (`/admin/roles`)
+## 3. Admin Panel
 
-- Search user by email → shows current roles as chips.
-- Assign dialog: pick role; if `dept_moderator` pick department; if `university_admin` pick university.
-- Live permissions-preview panel.
-- Revoke button per assignment.
+Rewrite `src/routes/_authenticated/admin.tsx` tabs:
 
-Backed by `role_assignments` and a new `has_scoped_role(user, role, uni, dept)` SECURITY DEFINER function used in RLS.
+**Metadata tab (with cascading + Edit)**
+- Universities: list + create + **edit** + delete.
+- Colleges: pick university (or "Independent") → list colleges under it → create/edit/delete.
+- Departments: pick university → pick college → list/create/edit/delete.
+- Semesters: pick university → college → department → list/create/edit/delete. (Fixes the empty "Choose department" screen in the reference image.)
+- Subjects: pick university → college → department → semester → list/create/edit/delete.
+- Every picker uses a **searchable Combobox** (shadcn `Command` inside `Popover`) so long lists are filterable.
 
-## 3. University links management (`/admin/links`)
+**Roles tab — fix grant action**
+- Diagnose current failure (likely missing `college_id` column now required, or missing insert grant / RLS). Wire form to `role_assignments` insert with proper `university_id` / `college_id` / `department_id` scope; show toast + refresh list on success; surface Supabase error text on failure.
+- Add revoke (delete) button per assignment.
+- Keep the permission preview cards.
 
-- Admin & university_admin only.
-- Table of links per university with add/edit/delete.
-- Fields: title, URL (validated), category, optional description, icon (lucide name).
-- Public read within university on the dashboard as a "University Portal" card grid with clickable link tiles.
+**University Links tab** — add Edit alongside existing create/delete.
 
-## 4. Sidebar & new routes
+**Content Moderation tab (new)**
+- For `university_admin` of the current university: paginated tables listing notes, pyqs, exam routines, marketplace items, lost & found, projects, internships, downloads across all departments in their scope. Each row: view / edit / delete. RLS policies updated so university_admin can update/delete any row in their university.
 
-Sidebar: Dashboard, Notes, PYQ, Exam Routine, Projects, Internships, Marketplace, Lost & Found, Downloads, University Links, CGPA, Profile, Admin. Notifications sidebar item removed.
+## 4. Cascading + searchable pickers everywhere
 
-Each new module: list with cards + filters + search, create dialog, owner edit, delete for owner + moderator. New storage buckets: `project-assets`, `marketplace-images`, `lost-found-images`, `downloads-files`.
+Create reusable `<SearchableSelect>` (Command + Popover) and use it in: admin panel, onboarding, notes/pyq/exam-routine department filters, attendance checker subject picker. Replaces every long native `<Select>` of departments/subjects/colleges.
 
-## 5. Redesigned pages
+## 5. Marketplace & Lost-and-Found image uploads
 
-- **Exam Routine** (sample 1): week grid Mon–Sun × 09:00–18:00, color-coded exam blocks, week nav, mini month calendar right rail, exam-syllabus cards below.
-- **Profile** (sample 2): two-column dark layout — left avatar card with Camera / Gallery upload tiles, right form (Full name, Roll, Semester, Bio, Save).
-- **CGPA Counter** (sample 3): large "Current CGPA 0.00" hero card left, semesters list right with empty-state numeral, Semester/SGPA/Credits inputs stacked below hero.
+- Create private storage bucket `marketplace-images` and `lost-found-images` (via bucket tool).
+- Add `image_url` column already exists on both — wire an `<ImageUploader>` component using existing avatar-style flow: file input → client-side resize/crop to max 1600px via canvas → upload to bucket → store path → display via signed URL.
+- Card layouts updated so image fits with `object-cover aspect-[4/3]` and lightbox on click.
 
-## 6. Cross-department viewing (Notes / PYQ / Exam Routine)
+## 6. Attendance Checker (new module)
 
-- Department dropdown (default = own dept, options = all depts in user's university).
-- Shows all rows for selected dept. Edit/Delete render only when owner or moderator/admin.
-- Row cards show uploader name + department badge.
+**DB**
+- `attendance_subjects` (per user): `user_id`, `name`, `target_percent` default 75.
+- `attendance_records`: `subject_id`, `date`, `status` ('present'|'absent'|'cancelled').
+- Grants + RLS scoped to `auth.uid()`, updated_at triggers.
 
-## 7. Header search + notification bell
+**UI** `src/routes/_authenticated/attendance.tsx`
+- Add subject (name + target %); list of subjects with current %, classes attended/total, "classes you can skip / must attend to reach target" computation.
+- Per subject: mark Present / Absent / Cancelled for today; history table with edit/delete on each record; edit/delete on the subject itself.
+- No department field (per request).
 
-- Command-palette search (`⌘K` / click): parallel queries across notes, pyqs, subjects, projects, internships, downloads, university_links in the user's university, grouped results, navigation on select.
-- Bell popover: recent unread notifications, mark-as-read on click, realtime subscription, unread badge. No separate page.
+Add to `src/components/app-sidebar.tsx` under Academic section.
 
-## Technical notes
+## 7. Sidebar & housekeeping
 
-- All new tables: `GRANT SELECT,INSERT,UPDATE,DELETE ... TO authenticated`, `GRANT ALL ... TO service_role`, RLS enabled, policies via `current_university_id()` + owner check + `has_role` / `has_scoped_role`.
-- `university_links` write policies: only `admin` or `university_admin` for that university.
-- Storage buckets private; signed URLs on read.
-- Bell uses realtime channel on `notifications` filtered by `user_id`.
-- Framer Motion kept minimal (list stagger + card hover).
+- Add Attendance link.
+- Ensure all existing links still map to their pages.
 
-## Out of scope for this pass
+## Technical details
 
-- Payments / paid notes.
-- Email/push notifications (only in-app bell).
-- Moderator approval queues (direct delete; approval workflow deferred).
+- `SearchableSelect`: props `{ options: {value,label}[], value, onChange, placeholder, searchPlaceholder }`. Uses `cmdk` via shadcn Command; already in deps.
+- Image resize helper `src/lib/image.ts`: `resizeImage(file, maxDim=1600, quality=0.85): Promise<Blob>` using OffscreenCanvas fallback to HTMLCanvasElement.
+- RLS pattern for university_admin override:
+  `USING (has_scoped_role(auth.uid(), 'university_admin', university_id, NULL) OR <existing predicate>)` on UPDATE/DELETE for each moderated table.
+- Onboarding trigger: `handle_new_user` reads `raw_user_meta_data->>'university_id'` and `->>'college_id'` if present, else leaves null for onboarding flow to fill.
+- Independent colleges: `is_independent = true AND university_id IS NULL`. RLS visibility uses `COALESCE(university_id, college_id_of_viewer_university)` logic — content is scoped by whichever the profile has set.
 
-Shall I proceed?
+## Migration order
+
+1. `colleges` table + `college_id` columns + backfill nulls + `current_college_id()` + updated RLS + role_assignments college scope.
+2. `attendance_subjects` + `attendance_records`.
+3. Buckets `marketplace-images`, `lost-found-images` (via storage tool).
+
+## Out of scope for this phase
+
+- Payments, events module, real notifications beyond current bell, mobile-native tweaks beyond responsive Tailwind.
+
+Reply "go" to implement, or tell me what to trim/change.
