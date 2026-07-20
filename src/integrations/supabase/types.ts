@@ -14,9 +14,125 @@ export type Database = {
   }
   public: {
     Tables: {
+      attendance_records: {
+        Row: {
+          created_at: string
+          date: string
+          id: string
+          note: string | null
+          status: string
+          subject_id: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          date?: string
+          id?: string
+          note?: string | null
+          status: string
+          subject_id: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          date?: string
+          id?: string
+          note?: string | null
+          status?: string
+          subject_id?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "attendance_records_subject_id_fkey"
+            columns: ["subject_id"]
+            isOneToOne: false
+            referencedRelation: "attendance_subjects"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      attendance_subjects: {
+        Row: {
+          code: string | null
+          created_at: string
+          id: string
+          name: string
+          target_percent: number
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          code?: string | null
+          created_at?: string
+          id?: string
+          name: string
+          target_percent?: number
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          code?: string | null
+          created_at?: string
+          id?: string
+          name?: string
+          target_percent?: number
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      colleges: {
+        Row: {
+          code: string | null
+          created_at: string
+          id: string
+          is_independent: boolean
+          logo_url: string | null
+          name: string
+          slug: string
+          university_id: string | null
+          updated_at: string
+        }
+        Insert: {
+          code?: string | null
+          created_at?: string
+          id?: string
+          is_independent?: boolean
+          logo_url?: string | null
+          name: string
+          slug: string
+          university_id?: string | null
+          updated_at?: string
+        }
+        Update: {
+          code?: string | null
+          created_at?: string
+          id?: string
+          is_independent?: boolean
+          logo_url?: string | null
+          name?: string
+          slug?: string
+          university_id?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "colleges_university_id_fkey"
+            columns: ["university_id"]
+            isOneToOne: false
+            referencedRelation: "universities"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       departments: {
         Row: {
           code: string | null
+          college_id: string | null
           created_at: string
           id: string
           name: string
@@ -25,6 +141,7 @@ export type Database = {
         }
         Insert: {
           code?: string | null
+          college_id?: string | null
           created_at?: string
           id?: string
           name: string
@@ -33,6 +150,7 @@ export type Database = {
         }
         Update: {
           code?: string | null
+          college_id?: string | null
           created_at?: string
           id?: string
           name?: string
@@ -40,6 +158,13 @@ export type Database = {
           updated_at?: string
         }
         Relationships: [
+          {
+            foreignKeyName: "departments_college_id_fkey"
+            columns: ["college_id"]
+            isOneToOne: false
+            referencedRelation: "colleges"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "departments_university_id_fkey"
             columns: ["university_id"]
@@ -451,6 +576,7 @@ export type Database = {
         Row: {
           avatar_url: string | null
           bio: string | null
+          college_id: string | null
           created_at: string
           department_id: string | null
           email: string | null
@@ -465,6 +591,7 @@ export type Database = {
         Insert: {
           avatar_url?: string | null
           bio?: string | null
+          college_id?: string | null
           created_at?: string
           department_id?: string | null
           email?: string | null
@@ -479,6 +606,7 @@ export type Database = {
         Update: {
           avatar_url?: string | null
           bio?: string | null
+          college_id?: string | null
           created_at?: string
           department_id?: string | null
           email?: string | null
@@ -491,6 +619,13 @@ export type Database = {
           user_id?: string
         }
         Relationships: [
+          {
+            foreignKeyName: "profiles_college_id_fkey"
+            columns: ["college_id"]
+            isOneToOne: false
+            referencedRelation: "colleges"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "profiles_department_id_fkey"
             columns: ["department_id"]
@@ -644,6 +779,7 @@ export type Database = {
       }
       role_assignments: {
         Row: {
+          college_id: string | null
           created_at: string
           department_id: string | null
           granted_by: string | null
@@ -653,6 +789,7 @@ export type Database = {
           user_id: string
         }
         Insert: {
+          college_id?: string | null
           created_at?: string
           department_id?: string | null
           granted_by?: string | null
@@ -662,6 +799,7 @@ export type Database = {
           user_id: string
         }
         Update: {
+          college_id?: string | null
           created_at?: string
           department_id?: string | null
           granted_by?: string | null
@@ -671,6 +809,13 @@ export type Database = {
           user_id?: string
         }
         Relationships: [
+          {
+            foreignKeyName: "role_assignments_college_id_fkey"
+            columns: ["college_id"]
+            isOneToOne: false
+            referencedRelation: "colleges"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "role_assignments_department_id_fkey"
             columns: ["department_id"]
@@ -876,6 +1021,7 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      current_college_id: { Args: never; Returns: string }
       current_department_id: { Args: never; Returns: string }
       current_university_id: { Args: never; Returns: string }
       has_role: {
