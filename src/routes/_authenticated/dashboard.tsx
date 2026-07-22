@@ -97,7 +97,7 @@ function Dashboard() {
         <section className="relative overflow-hidden rounded-3xl border border-border bg-card">
           <div className="absolute inset-0 -z-0 bg-[radial-gradient(ellipse_at_top_right,theme(colors.blue.200/60),transparent_60%)]" />
           <div className="relative p-8 md:p-10">
-            <div className="text-xs text-muted-foreground uppercase tracking-wider">{data.university?.name}</div>
+            <div className="text-xs text-muted-foreground uppercase tracking-wider">{data.college?.name ?? data.university?.name}</div>
             <h1 className="mt-2 font-display text-3xl md:text-4xl font-semibold">Welcome, {firstName}.</h1>
             <p className="mt-2 text-muted-foreground">{data.department?.name} · Semester {data.semester?.number}</p>
           </div>

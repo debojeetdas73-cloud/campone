@@ -231,6 +231,74 @@ export type Database = {
           },
         ]
       }
+      download_history: {
+        Row: {
+          id: string
+          user_id: string
+          resource_type: string
+          resource_id: string
+          title: string
+          file_url: string
+          downloaded_at: string
+          university_id: string | null
+          college_id: string | null
+          department_id: string | null
+        }
+        Insert: {
+          id?: string
+          user_id: string
+          resource_type: string
+          resource_id: string
+          title: string
+          file_url: string
+          downloaded_at?: string
+          university_id?: string | null
+          college_id?: string | null
+          department_id?: string | null
+        }
+        Update: {
+          id?: string
+          user_id?: string
+          resource_type?: string
+          resource_id?: string
+          title?: string
+          file_url?: string
+          downloaded_at?: string
+          university_id?: string | null
+          college_id?: string | null
+          department_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "download_history_college_id_fkey"
+            columns: ["college_id"]
+            isOneToOne: false
+            referencedRelation: "colleges"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "download_history_department_id_fkey"
+            columns: ["department_id"]
+            isOneToOne: false
+            referencedRelation: "departments"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "download_history_university_id_fkey"
+            columns: ["university_id"]
+            isOneToOne: false
+            referencedRelation: "universities"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "download_history_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["user_id"]
+          }
+        ]
+      }
       events: {
         Row: {
           about: string | null
@@ -537,6 +605,7 @@ export type Database = {
         Row: {
           created_at: string
           department_id: string
+          college_id: string | null
           description: string | null
           id: string
           is_free: boolean
@@ -551,6 +620,7 @@ export type Database = {
         Insert: {
           created_at?: string
           department_id: string
+          college_id: string | null
           description?: string | null
           id?: string
           is_free?: boolean
@@ -565,6 +635,7 @@ export type Database = {
         Update: {
           created_at?: string
           department_id?: string
+          college_id: string | null
           description?: string | null
           id?: string
           is_free?: boolean
@@ -577,6 +648,13 @@ export type Database = {
           uploader_id?: string
         }
         Relationships: [
+          {
+            foreignKeyName: "notes_college_id_fkey"
+            columns: ["college_id"]
+            isOneToOne: false
+            referencedRelation: "colleges"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "notes_department_id_fkey"
             columns: ["department_id"]
@@ -789,6 +867,7 @@ export type Database = {
         Row: {
           created_at: string
           department_id: string
+          college_id: string | null
           id: string
           pdf_url: string | null
           semester_id: string
@@ -801,6 +880,7 @@ export type Database = {
         Insert: {
           created_at?: string
           department_id: string
+          college_id: string | null
           id?: string
           pdf_url?: string | null
           semester_id: string
@@ -813,6 +893,7 @@ export type Database = {
         Update: {
           created_at?: string
           department_id?: string
+          college_id: string | null
           id?: string
           pdf_url?: string | null
           semester_id?: string
@@ -823,6 +904,13 @@ export type Database = {
           year?: number
         }
         Relationships: [
+          {
+            foreignKeyName: "pyqs_college_id_fkey"
+            columns: ["college_id"]
+            isOneToOne: false
+            referencedRelation: "colleges"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "pyqs_department_id_fkey"
             columns: ["department_id"]

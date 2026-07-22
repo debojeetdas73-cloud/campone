@@ -27,11 +27,31 @@ function NotesPage() {
   const [search, setSearch] = useState("");
 
   const currentDept = deptId ?? p?.profile?.department_id ?? undefined;
-
   const deptsQ = useQuery({
-    queryKey: ["depts", p?.profile?.university_id],
-    enabled: !!p?.profile?.university_id,
-    queryFn: async () => (await supabase.from("departments").select("id, name").eq("university_id", p!.profile!.university_id!).order("name")).data ?? [],
+    queryKey: [
+      "depts",
+      p?.profile?.college_id,
+      p?.profile?.university_id,
+    ],
+    enabled: !!(p?.profile?.college_id || p?.profile?.university_id),
+    queryFn: async () => {
+      let query = supabase
+        .from("departments")
+        .select("id, name")
+        .order("name");
+
+      if (p?.profile?.college_id) {
+        query = query.eq("college_id", p.profile.college_id);
+      } else {
+        query = query.eq("university_id", p!.profile!.university_id!);
+      }
+
+      const { data, error } = await query;
+
+      if (error) throw error;
+
+      return data ?? [];
+    },
   });
 
   const semsQ = useQuery({
@@ -46,12 +66,29 @@ function NotesPage() {
     queryFn: async () => {
       let q = supabase
         .from("notes")
-        .select("id, title, description, subject_id, uploader_id, pdf_url, created_at, department_id, semester_id")
-        .eq("department_id", currentDept!)
-        .order("created_at", { ascending: false });
-      if (semId) q = q.eq("semester_id", semId);
+        .select(
+          "id, title, description, subject_id, uploader_id, pdf_url, created_at, department_id, semester_id"
+        )
+        .eq("department_id", currentDept!);
+
+      if (p?.profile?.college_id) {
+        q = q.eq("college_id", p.profile.college_id);
+      } else {
+        q = q
+          .eq("university_id", p!.profile!.university_id!)
+          .is("college_id", null);
+      }
+
+      if (semId) {
+        q = q.eq("semester_id", semId);
+      }
+
+      q = q.order("created_at", { ascending: false });
+
       const { data, error } = await q;
+
       if (error) throw error;
+
       return data ?? [];
     },
   });
@@ -73,14 +110,42 @@ function NotesPage() {
 
   const subjectById = new Map(subjectsQ.data?.map((s) => [s.id, s]) ?? []);
   const filtered = notesQ.data?.filter((n) => n.title.toLowerCase().includes(search.toLowerCase())) ?? [];
+  async function handleDownload(note: any) {
+    if (!p?.profile || !note.pdf_url) return;
 
+    const { error } = await supabase
+      .from("download_history")
+      .insert({
+        user_id: p.profile.user_id,
+
+        resource_type: "note",
+
+        resource_id: note.id,
+
+        title: note.title,
+
+        file_url: note.pdf_url,
+
+        university_id: p.profile.university_id,
+
+        college_id: p.profile.college_id,
+
+        department_id: p.profile.department_id,
+      });
+
+    if (error) {
+      console.error(error);
+    }
+
+    window.open(note.pdf_url, "_blank");
+  }
   return (
     <AppShell title="Notes">
       <div className="p-6 md:p-8 max-w-6xl mx-auto space-y-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <h1 className="font-display text-2xl font-semibold">Notes</h1>
-            <p className="text-sm text-muted-foreground">View any department in {p?.university?.name}. Only your uploads can be edited.</p>
+            <p className="text-sm text-muted-foreground">View any department in   {p?.college?.name ?? p?.university?.name}. Only your uploads can be edited.</p>
           </div>
           <Dialog open={open} onOpenChange={setOpen}>
             <DialogTrigger asChild><Button><Plus className="h-4 w-4 mr-1" /> Upload</Button></DialogTrigger>
@@ -127,10 +192,13 @@ function NotesPage() {
                       {n.description && <p className="text-xs text-muted-foreground mt-2 line-clamp-2">{n.description}</p>}
                       <div className="mt-3 flex items-center gap-2">
                         {n.pdf_url && (
-                          <Button asChild size="sm" variant="outline">
-                            <a href={n.pdf_url} target="_blank" rel="noopener noreferrer">
-                              <Download className="h-3.5 w-3.5 mr-1" />PDF
-                            </a>
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            onClick={() => handleDownload(n)}
+                          >
+                            <Download className="h-3.5 w-3.5 mr-1" />
+                            Download
                           </Button>
                         )}
                         {isMine && (
@@ -182,11 +250,16 @@ function UploadNoteForm({ onDone }: { onDone: () => void }) {
       }
       const { error } = await supabase.from("notes").insert({
         uploader_id: p.profile.user_id,
+
         university_id: p.profile.university_id!,
+        college_id: p.profile.college_id,
+
         department_id: p.profile.department_id!,
         semester_id: p.profile.semester_id!,
+
         subject_id: subjectId,
-        title, description,
+        title,
+        description,
         pdf_url: pdfUrl,
         is_free: true,
       });

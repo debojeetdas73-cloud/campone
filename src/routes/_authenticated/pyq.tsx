@@ -28,9 +28,30 @@ function PyqPage() {
   const currentDept = deptId ?? p?.profile?.department_id ?? undefined;
 
   const deptsQ = useQuery({
-    queryKey: ["depts", p?.profile?.university_id],
-    enabled: !!p?.profile?.university_id,
-    queryFn: async () => (await supabase.from("departments").select("id, name").eq("university_id", p!.profile!.university_id!).order("name")).data ?? [],
+    queryKey: [
+      "depts",
+      p?.profile?.college_id,
+      p?.profile?.university_id,
+    ],
+    enabled: !!(p?.profile?.college_id || p?.profile?.university_id),
+    queryFn: async () => {
+      let query = supabase
+        .from("departments")
+        .select("id, name")
+        .order("name");
+
+      if (p?.profile?.college_id) {
+        query = query.eq("college_id", p.profile.college_id);
+      } else {
+        query = query.eq("university_id", p!.profile!.university_id!);
+      }
+
+      const { data, error } = await query;
+
+      if (error) throw error;
+
+      return data ?? [];
+    },
   });
 
   const semsQ = useQuery({
@@ -40,13 +61,40 @@ function PyqPage() {
   });
 
   const listQ = useQuery({
-    queryKey: ["pyqs", currentDept, semId],
+    queryKey: [
+      "pyqs",
+      currentDept,
+      semId,
+      p?.profile?.college_id,
+      p?.profile?.university_id,
+    ],
     enabled: !!currentDept,
     queryFn: async () => {
-      let q = supabase.from("pyqs").select("id, year, subject_id, uploader_id, pdf_url").eq("department_id", currentDept!).order("year", { ascending: false });
-      if (semId) q = q.eq("semester_id", semId);
+      let q = supabase
+        .from("pyqs")
+        .select(
+          "id, year, subject_id, uploader_id, pdf_url, department_id, semester_id"
+        )
+        .eq("department_id", currentDept!);
+
+      if (p?.profile?.college_id) {
+        q = q.eq("college_id", p.profile.college_id);
+      } else {
+        q = q
+          .eq("university_id", p!.profile!.university_id!)
+          .is("college_id", null);
+      }
+
+      if (semId) {
+        q = q.eq("semester_id", semId);
+      }
+
+      q = q.order("year", { ascending: false });
+
       const { data, error } = await q;
+
       if (error) throw error;
+
       return data ?? [];
     },
   });
@@ -171,6 +219,7 @@ function UploadPyqForm({ onDone }: { onDone: () => void }) {
         uploader_id: p.profile.user_id,
         university_id: p.profile.university_id!,
         department_id: p.profile.department_id!,
+        college_id: p.profile.college_id,
         semester_id: p.profile.semester_id!,
         subject_id: subjectId,
         year: parseInt(year, 10),
