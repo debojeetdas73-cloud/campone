@@ -379,6 +379,7 @@ export type Database = {
         Row: {
           created_at: string
           department_id: string
+          college_id?: string | null
           end_date: string | null
           id: string
           payload: Json
@@ -392,6 +393,7 @@ export type Database = {
         Insert: {
           created_at?: string
           department_id: string
+          college_id?: string | null
           end_date?: string | null
           id?: string
           payload?: Json
@@ -405,6 +407,7 @@ export type Database = {
         Update: {
           created_at?: string
           department_id?: string
+          college_id?: string | null
           end_date?: string | null
           id?: string
           payload?: Json
@@ -416,6 +419,13 @@ export type Database = {
           uploader_id?: string
         }
         Relationships: [
+          {
+            foreignKeyName: "exam_routines_college_id_fkey"
+            columns: ["college_id"]
+            isOneToOne: false
+            referencedRelation: "colleges"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "exam_routines_department_id_fkey"
             columns: ["department_id"]

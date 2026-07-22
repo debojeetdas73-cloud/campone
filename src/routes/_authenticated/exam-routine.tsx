@@ -20,7 +20,8 @@ export const Route = createFileRoute("/_authenticated/exam-routine")({
 type ExamRow = { subject: string; date: string; time: string };
 type Routine = {
   id: string; title: string; start_date: string | null; end_date: string | null;
-  department_id: string; uploader_id: string; payload: unknown;
+  department_id: string; uploader_id: string; college_id: string | null;
+  university_id: string | null; payload: unknown;
 };
 
 const HUES = ["bg-blue-500/15 border-blue-500/40 text-blue-700 dark:text-blue-300",
@@ -38,27 +39,64 @@ function ExamRoutinePage() {
   const [weekStart, setWeekStart] = useState(() => startOfWeek(new Date()));
 
   const deptsQ = useQuery({
-    queryKey: ["depts-in-uni", p?.profile?.university_id],
-    enabled: !!p?.profile?.university_id,
-    queryFn: async () => (await supabase.from("departments").select("id, name").eq("university_id", p!.profile!.university_id!).order("name")).data ?? [],
+    queryKey: [
+      "depts",
+      p?.profile?.college_id,
+      p?.profile?.university_id,
+    ],
+    enabled: !!p?.profile,
+
+    queryFn: async () => {
+      let query = supabase
+        .from("departments")
+        .select("id, name");
+
+      if (p?.profile?.college_id) {
+        query = query.eq("college_id", p.profile.college_id);
+      } else {
+        query = query.eq("university_id", p!.profile!.university_id!);
+      }
+
+      const { data } = await query.order("name");
+
+      return data ?? [];
+    },
   });
 
   const currentDept = deptId ?? p?.profile?.department_id ?? undefined;
 
   const listQ = useQuery({
-    queryKey: ["exam-routines", currentDept],
+    queryKey: [
+      "exam-routines",
+      currentDept,
+      p?.profile?.college_id,
+      p?.profile?.university_id,
+    ],
     enabled: !!currentDept,
+
     queryFn: async () => {
-      const { data, error } = await supabase
+      let query = supabase
         .from("exam_routines")
-        .select("id, title, start_date, end_date, department_id, uploader_id, payload")
-        .eq("department_id", currentDept!)
-        .order("start_date", { ascending: true });
+        .select(
+          "id, title, start_date, end_date, department_id, uploader_id, college_id, university_id, payload"
+        )
+        .eq("department_id", currentDept!);
+
+      if (p?.profile?.college_id) {
+        query = query.eq("college_id", p.profile.college_id);
+      } else {
+        query = query.eq("college_id", p!.profile!.college_id!);;
+      }
+
+      const { data, error } = await query.order("start_date", {
+        ascending: true,
+      });
+
       if (error) throw error;
+
       return (data ?? []) as Routine[];
     },
-  });
-
+  }); 
   const del = useMutation({
     mutationFn: async (id: string) => { const { error } = await supabase.from("exam_routines").delete().eq("id", id); if (error) throw error; },
     onSuccess: () => { toast.success("Deleted"); qc.invalidateQueries({ queryKey: ["exam-routines"] }); },
@@ -210,10 +248,11 @@ function AddRoutineForm({ onDone }: { onDone: () => void }) {
     setBusy(true);
     try {
       const { error } = await supabase.from("exam_routines").insert({
-        uploader_id: p.profile.user_id,
-        university_id: p.profile.university_id!,
-        department_id: p.profile.department_id!,
-        semester_id: p.profile.semester_id,
+         uploader_id: p.profile.user_id,
+         university_id: p.profile.university_id!,
+         college_id: p.profile.college_id,
+         department_id: p.profile.department_id!,
+         semester_id: p.profile.semester_id,
         title,
         start_date: start || null,
         end_date: end || null,
