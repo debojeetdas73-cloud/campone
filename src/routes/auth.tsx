@@ -2,12 +2,10 @@ import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { z } from "zod";
 import { supabase } from "@/integrations/supabase/client";
-import { useQuery } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
-import { SearchableSelect } from "@/components/searchable-select";
 import { toast } from "sonner";
 import { GraduationCap, Loader2 } from "lucide-react";
 
@@ -26,53 +24,25 @@ function AuthPage() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [fullName, setFullName] = useState("");
-  const [universityId, setUniversityId] = useState<string | null>(null);
-  const [collegeId, setCollegeId] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
   useEffect(() => { supabase.auth.getUser().then(({ data }) => { if (data.user) navigate({ to: "/dashboard", replace: true }); }); }, [navigate]);
-
-  const uniQ = useQuery({
-    queryKey: ["auth-universities"],
-    queryFn: async () => (await supabase.from("universities").select("id, name").order("name")).data ?? [],
-  });
-  const collegeQ = useQuery({
-    queryKey: ["auth-colleges", universityId],
-    queryFn: async () => {
-      const q = supabase.from("colleges").select("id, name, is_independent, university_id").order("name");
-      const { data } = universityId === "__independent__"
-        ? await q.eq("is_independent", true)
-        : universityId ? await q.eq("university_id", universityId) : await q.limit(0);
-      return data ?? [];
-    },
-    enabled: !!universityId,
-  });
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
     setBusy(true);
     try {
       if (tab === "signup") {
-        if (!universityId) throw new Error("Pick your university or Independent college");
         const { error } = await supabase.auth.signUp({
           email, password,
           options: {
             emailRedirectTo: `${window.location.origin}/onboarding`,
-            data: {
-              full_name: fullName,
-              pending_university_id: universityId === "__independent__" ? null : universityId,
-              pending_college_id: collegeId,
-            },
+            data: { full_name: fullName },
           },
         });
         if (error) throw error;
-        // apply IDs to profile after session exists
         const { data: sess } = await supabase.auth.getSession();
         if (sess.session) {
-          await supabase.from("profiles").update({
-            university_id: universityId === "__independent__" ? null : universityId,
-            college_id: collegeId,
-          }).eq("user_id", sess.session.user.id);
           navigate({ to: "/onboarding" });
         } else {
           toast.success("Account created. Check your email if confirmation is required.");
@@ -85,11 +55,6 @@ function AuthPage() {
       }
     } catch (err) { toast.error((err as Error).message); } finally { setBusy(false); }
   }
-
-  const uniOptions = [
-    ...(uniQ.data ?? []).map((u) => ({ value: u.id, label: u.name })),
-    { value: "__independent__", label: "Independent college", hint: "Not affiliated with any university" },
-  ];
 
   return (
     <div className="min-h-screen grid md:grid-cols-2 bg-background">
@@ -118,25 +83,15 @@ function AuthPage() {
             <form onSubmit={submit} className="mt-6 space-y-4">
               <TabsContent value="signup" className="space-y-4 mt-0">
                 <div><Label htmlFor="name">Full name</Label><Input id="name" value={fullName} onChange={(e) => setFullName(e.target.value)} required /></div>
-                <div>
-                  <Label>University</Label>
-                  <SearchableSelect options={uniOptions} value={universityId} onChange={(v) => { setUniversityId(v); setCollegeId(null); }} placeholder="Choose university" searchPlaceholder="Search universities…" />
-                </div>
-                <div>
-                  <Label>College {universityId === "__independent__" ? "" : "(optional)"}</Label>
-                  <SearchableSelect
-                    options={(collegeQ.data ?? []).map((c) => ({ value: c.id, label: c.name }))}
-                    value={collegeId} onChange={setCollegeId}
-                    placeholder={universityId ? "Choose college" : "Pick university first"}
-                    disabled={!universityId}
-                  />
-                </div>
               </TabsContent>
               <div><Label htmlFor="email">Email</Label><Input id="email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} required /></div>
               <div><Label htmlFor="password">Password</Label><Input id="password" type="password" minLength={6} value={password} onChange={(e) => setPassword(e.target.value)} required /></div>
               <Button type="submit" disabled={busy} className="w-full">
                 {busy && <Loader2 className="h-4 w-4 mr-2 animate-spin" />}{tab === "signup" ? "Create account" : "Sign in"}
               </Button>
+              {tab === "signup" && (
+                <p className="text-xs text-muted-foreground text-center">You'll pick your university, college, department & semester right after this.</p>
+              )}
             </form>
           </Tabs>
 

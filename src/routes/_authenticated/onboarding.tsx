@@ -5,7 +5,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Label } from "@/components/ui/label";
-import { Loader2 } from "lucide-react";
+import { ArrowLeft, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import { useProfile } from "@/hooks/use-profile";
 import { SearchableSelect } from "@/components/searchable-select";
@@ -41,11 +41,7 @@ function Onboarding() {
     setHydrated(true);
   }, [profileData, hydrated]);
 
-  // If fully set already, redirect
-  useEffect(() => {
-    const p = profileData?.profile as { department_id: string | null; semester_id: string | null } | undefined;
-    if (p?.department_id && p?.semester_id) navigate({ to: "/dashboard", replace: true });
-  }, [profileData, navigate]);
+  // Note: no auto-redirect if profile already complete — user can re-scope. Dashboard handles the incomplete case.
 
   const universitiesQ = useQuery({
     queryKey: ["onb-universities"],
@@ -130,9 +126,18 @@ function Onboarding() {
     return <div className="min-h-screen flex items-center justify-center"><Loader2 className="h-6 w-6 animate-spin text-muted-foreground" /></div>;
   }
 
+  async function backToAuth() {
+    await supabase.auth.signOut();
+    qc.clear();
+    navigate({ to: "/auth", replace: true });
+  }
+
   return (
     <div className="min-h-screen bg-background">
       <div className="mx-auto max-w-2xl px-6 py-16">
+        <button onClick={backToAuth} className="mb-6 inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground">
+          <ArrowLeft className="h-4 w-4" /> Back to sign in
+        </button>
         <div className="mb-8">
           <h1 className="font-display text-2xl font-semibold">Set up your campus</h1>
           <p className="mt-1 text-sm text-muted-foreground">Your data will be scoped to this selection. Ask an admin to change it later.</p>
