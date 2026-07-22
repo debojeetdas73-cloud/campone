@@ -28,6 +28,7 @@ import {
   ShoppingBag,
   Search,
   Download,
+  Sparkles,
   Link as LinkIcon,
 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
@@ -44,6 +45,7 @@ const primary = [
 ] as const;
 
 const community = [
+  { title: "Events", url: "/events", icon: Sparkles },
   { title: "Projects", url: "/projects", icon: Lightbulb },
   { title: "Internships", url: "/internships", icon: Briefcase },
   { title: "Marketplace", url: "/marketplace", icon: ShoppingBag },

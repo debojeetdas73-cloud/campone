@@ -15,6 +15,7 @@ import {
   Search,
   Download,
   Loader2,
+  Sparkles,
   Link as LinkIcon,
   ExternalLink,
 } from "lucide-react";
@@ -37,7 +38,7 @@ function Dashboard() {
     queryKey: ["dashboard-counts"],
     enabled: !!data?.profile?.university_id,
     queryFn: async () => {
-      const [notes, pyqs, routines, projects, internships, market, lostFound, downloads] = await Promise.all([
+      const [notes, pyqs, routines, projects, internships, market, lostFound, downloads, events] = await Promise.all([
         supabase.from("notes").select("id", { count: "exact", head: true }),
         supabase.from("pyqs").select("id", { count: "exact", head: true }),
         supabase.from("exam_routines").select("id", { count: "exact", head: true }),
@@ -46,11 +47,13 @@ function Dashboard() {
         supabase.from("marketplace_items").select("id", { count: "exact", head: true }),
         supabase.from("lost_found").select("id", { count: "exact", head: true }),
         supabase.from("downloads").select("id", { count: "exact", head: true }),
+        supabase.from("events").select("id", { count: "exact", head: true }),
       ]);
       return {
         notes: notes.count ?? 0, pyqs: pyqs.count ?? 0, routines: routines.count ?? 0,
         projects: projects.count ?? 0, internships: internships.count ?? 0,
         marketplace: market.count ?? 0, lostFound: lostFound.count ?? 0, downloads: downloads.count ?? 0,
+        events: events.count ?? 0,
       };
     },
   });
@@ -79,6 +82,7 @@ function Dashboard() {
     { label: "PYQ", icon: FileText, count: counts.data?.pyqs ?? 0, to: "/pyq" as const, tint: "bg-violet-500/10 text-violet-600" },
     { label: "Exam Routine", icon: CalendarDays, count: counts.data?.routines ?? 0, to: "/exam-routine" as const, tint: "bg-emerald-500/10 text-emerald-600" },
     { label: "CGPA", icon: Calculator, count: 0, to: "/cgpa" as const, tint: "bg-amber-500/10 text-amber-600" },
+    { label: "Events", icon: Sparkles, count: counts.data?.events ?? 0, to: "/events" as const, tint: "bg-pink-500/10 text-pink-600" },
     { label: "Projects", icon: Lightbulb, count: counts.data?.projects ?? 0, to: "/projects" as const, tint: "bg-fuchsia-500/10 text-fuchsia-600" },
     { label: "Internships", icon: Briefcase, count: counts.data?.internships ?? 0, to: "/internships" as const, tint: "bg-cyan-500/10 text-cyan-600" },
     { label: "Marketplace", icon: ShoppingBag, count: counts.data?.marketplace ?? 0, to: "/marketplace" as const, tint: "bg-orange-500/10 text-orange-600" },
