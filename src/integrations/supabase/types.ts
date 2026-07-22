@@ -231,6 +231,82 @@ export type Database = {
           },
         ]
       }
+      events: {
+        Row: {
+          about: string | null
+          college_id: string | null
+          created_at: string
+          created_by: string
+          department_id: string | null
+          ends_at: string | null
+          event_url: string | null
+          id: string
+          location: string | null
+          poster_url: string | null
+          registration_url: string | null
+          starts_at: string | null
+          title: string
+          university_id: string | null
+          updated_at: string
+        }
+        Insert: {
+          about?: string | null
+          college_id?: string | null
+          created_at?: string
+          created_by: string
+          department_id?: string | null
+          ends_at?: string | null
+          event_url?: string | null
+          id?: string
+          location?: string | null
+          poster_url?: string | null
+          registration_url?: string | null
+          starts_at?: string | null
+          title: string
+          university_id?: string | null
+          updated_at?: string
+        }
+        Update: {
+          about?: string | null
+          college_id?: string | null
+          created_at?: string
+          created_by?: string
+          department_id?: string | null
+          ends_at?: string | null
+          event_url?: string | null
+          id?: string
+          location?: string | null
+          poster_url?: string | null
+          registration_url?: string | null
+          starts_at?: string | null
+          title?: string
+          university_id?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "events_college_id_fkey"
+            columns: ["college_id"]
+            isOneToOne: false
+            referencedRelation: "colleges"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "events_department_id_fkey"
+            columns: ["department_id"]
+            isOneToOne: false
+            referencedRelation: "departments"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "events_university_id_fkey"
+            columns: ["university_id"]
+            isOneToOne: false
+            referencedRelation: "universities"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       exam_routines: {
         Row: {
           created_at: string
