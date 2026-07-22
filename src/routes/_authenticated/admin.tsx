@@ -214,20 +214,36 @@ function CollegesSection() {
   );
 }
 
-// ============ Departments ============
+// ============ Cascading college picker helper ============
+function useCollegesForUniversity(universityId: string | null) {
+  return useQuery({
+    queryKey: ["admin-colleges-for-uni", universityId], enabled: !!universityId,
+    queryFn: async () => (await supabase.from("colleges").select("id, name").eq("university_id", universityId!).order("name")).data ?? [],
+  });
+}
+
+// ============ Departments (cascading: uni → college) ============
 function DepartmentsSection() {
   const qc = useQueryClient();
   const [universityId, setUniversityId] = useState<string | null>(null);
+  const [collegeId, setCollegeId] = useState<string | null>(null);
   const [name, setName] = useState(""); const [code, setCode] = useState("");
   const [editing, setEditing] = useState<{ id: string; name: string; code: string | null } | null>(null);
   const uniQ = useUniversities();
+  const colQ = useCollegesForUniversity(universityId);
+
   const q = useQuery({
-    queryKey: ["admin-departments", universityId], enabled: !!universityId,
-    queryFn: async () => (await supabase.from("departments").select("id, name, code").eq("university_id", universityId!).order("name")).data ?? [],
+    queryKey: ["admin-departments", universityId, collegeId], enabled: !!universityId,
+    queryFn: async () => {
+      let query = supabase.from("departments").select("id, name, code, college_id").eq("university_id", universityId!).order("name");
+      if (collegeId) query = query.eq("college_id", collegeId);
+      const { data } = await query;
+      return data ?? [];
+    },
   });
   const add = useMutation({
-    mutationFn: async () => { const { error } = await supabase.from("departments").insert({ university_id: universityId!, name, code }); if (error) throw error; },
-    onSuccess: () => { setName(""); setCode(""); qc.invalidateQueries({ queryKey: ["admin-departments"] }); },
+    mutationFn: async () => { const { error } = await supabase.from("departments").insert({ university_id: universityId!, college_id: collegeId, name, code }); if (error) throw error; },
+    onSuccess: () => { setName(""); setCode(""); toast.success("Added"); qc.invalidateQueries({ queryKey: ["admin-departments"] }); },
     onError: (e) => toast.error((e as Error).message),
   });
   const upd = useMutation({
@@ -240,13 +256,19 @@ function DepartmentsSection() {
     onSuccess: () => qc.invalidateQueries({ queryKey: ["admin-departments"] }),
   });
   const uniOpts = (uniQ.data ?? []).map((u) => ({ value: u.id, label: u.name }));
+  const colOpts = (colQ.data ?? []).map((c) => ({ value: c.id, label: c.name }));
 
   return (
     <Card>
       <CardHeader><CardTitle className="font-display text-base">Departments</CardTitle></CardHeader>
       <CardContent className="space-y-3">
-        <div><Label>University</Label>
-          <SearchableSelect options={uniOpts} value={universityId} onChange={setUniversityId} placeholder="Choose university" />
+        <div className="grid md:grid-cols-2 gap-2">
+          <div><Label>University</Label>
+            <SearchableSelect options={uniOpts} value={universityId} onChange={(v) => { setUniversityId(v); setCollegeId(null); }} placeholder="Choose university" searchPlaceholder="Search universities…" />
+          </div>
+          <div><Label>College</Label>
+            <SearchableSelect options={colOpts} value={collegeId} onChange={setCollegeId} placeholder={universityId ? (colQ.isLoading ? "Loading…" : "Choose college") : "Pick university first"} searchPlaceholder="Search colleges…" disabled={!universityId} />
+          </div>
         </div>
         {universityId && (
           <>
@@ -265,6 +287,7 @@ function DepartmentsSection() {
                   </div>
                 </li>
               ))}
+              {q.data?.length === 0 && <li className="p-3 text-xs text-muted-foreground">No departments yet in this scope.</li>}
             </ul>
           </>
         )}
@@ -284,16 +307,23 @@ function DepartmentsSection() {
   );
 }
 
-// ============ Semesters (cascading: uni → dept) ============
+// ============ Semesters (cascading: uni → college → dept) ============
 function SemestersSection() {
   const qc = useQueryClient();
   const [universityId, setUniversityId] = useState<string | null>(null);
+  const [collegeId, setCollegeId] = useState<string | null>(null);
   const [departmentId, setDepartmentId] = useState<string | null>(null);
   const [number, setNumber] = useState("");
   const uniQ = useUniversities();
+  const colQ = useCollegesForUniversity(universityId);
   const depQ = useQuery({
-    queryKey: ["dept-scoped", universityId], enabled: !!universityId,
-    queryFn: async () => (await supabase.from("departments").select("id, name").eq("university_id", universityId!).order("name")).data ?? [],
+    queryKey: ["dept-scoped", universityId, collegeId], enabled: !!universityId,
+    queryFn: async () => {
+      let query = supabase.from("departments").select("id, name").eq("university_id", universityId!).order("name");
+      if (collegeId) query = query.eq("college_id", collegeId);
+      const { data } = await query;
+      return data ?? [];
+    },
   });
   const q = useQuery({
     queryKey: ["admin-semesters", departmentId], enabled: !!departmentId,
@@ -313,14 +343,18 @@ function SemestersSection() {
     <Card>
       <CardHeader><CardTitle className="font-display text-base">Semesters</CardTitle></CardHeader>
       <CardContent className="space-y-3">
-        <div className="grid md:grid-cols-2 gap-2">
+        <div className="grid md:grid-cols-3 gap-2">
           <div><Label>University</Label>
             <SearchableSelect options={(uniQ.data ?? []).map((u) => ({ value: u.id, label: u.name }))} value={universityId}
-              onChange={(v) => { setUniversityId(v); setDepartmentId(null); }} placeholder="Choose university" />
+              onChange={(v) => { setUniversityId(v); setCollegeId(null); setDepartmentId(null); }} placeholder="Choose university" searchPlaceholder="Search…" />
+          </div>
+          <div><Label>College</Label>
+            <SearchableSelect options={(colQ.data ?? []).map((c) => ({ value: c.id, label: c.name }))} value={collegeId}
+              onChange={(v) => { setCollegeId(v); setDepartmentId(null); }} placeholder={universityId ? "Choose college" : "Pick university first"} searchPlaceholder="Search…" disabled={!universityId} />
           </div>
           <div><Label>Department</Label>
             <SearchableSelect options={(depQ.data ?? []).map((d) => ({ value: d.id, label: d.name }))} value={departmentId}
-              onChange={setDepartmentId} placeholder="Choose department" disabled={!universityId} />
+              onChange={setDepartmentId} placeholder={!universityId ? "Pick university first" : "Choose department"} searchPlaceholder="Search…" disabled={!universityId} />
           </div>
         </div>
         {departmentId && (
@@ -345,19 +379,26 @@ function SemestersSection() {
   );
 }
 
-// ============ Subjects (cascading: uni → dept → sem) ============
+// ============ Subjects (cascading: uni → college → dept → sem) ============
 function SubjectsSection() {
   const qc = useQueryClient();
   const [universityId, setUniversityId] = useState<string | null>(null);
+  const [collegeId, setCollegeId] = useState<string | null>(null);
   const [departmentId, setDepartmentId] = useState<string | null>(null);
   const [semesterId, setSemesterId] = useState<string | null>(null);
   const [name, setName] = useState(""); const [code, setCode] = useState("");
   const [editing, setEditing] = useState<{ id: string; name: string; code: string | null } | null>(null);
 
   const uniQ = useUniversities();
+  const colQ = useCollegesForUniversity(universityId);
   const depQ = useQuery({
-    queryKey: ["dept-scoped", universityId], enabled: !!universityId,
-    queryFn: async () => (await supabase.from("departments").select("id, name").eq("university_id", universityId!).order("name")).data ?? [],
+    queryKey: ["dept-scoped", universityId, collegeId], enabled: !!universityId,
+    queryFn: async () => {
+      let query = supabase.from("departments").select("id, name").eq("university_id", universityId!).order("name");
+      if (collegeId) query = query.eq("college_id", collegeId);
+      const { data } = await query;
+      return data ?? [];
+    },
   });
   const semQ = useQuery({
     queryKey: ["admin-semesters", departmentId], enabled: !!departmentId,
@@ -386,14 +427,18 @@ function SubjectsSection() {
     <Card>
       <CardHeader><CardTitle className="font-display text-base">Subjects</CardTitle></CardHeader>
       <CardContent className="space-y-3">
-        <div className="grid md:grid-cols-3 gap-2">
+        <div className="grid md:grid-cols-4 gap-2">
           <div><Label>University</Label>
             <SearchableSelect options={(uniQ.data ?? []).map((u) => ({ value: u.id, label: u.name }))} value={universityId}
-              onChange={(v) => { setUniversityId(v); setDepartmentId(null); setSemesterId(null); }} placeholder="Choose university" />
+              onChange={(v) => { setUniversityId(v); setCollegeId(null); setDepartmentId(null); setSemesterId(null); }} placeholder="Choose university" searchPlaceholder="Search…" />
+          </div>
+          <div><Label>College</Label>
+            <SearchableSelect options={(colQ.data ?? []).map((c) => ({ value: c.id, label: c.name }))} value={collegeId}
+              onChange={(v) => { setCollegeId(v); setDepartmentId(null); setSemesterId(null); }} placeholder={universityId ? "Choose college" : "Pick university first"} searchPlaceholder="Search…" disabled={!universityId} />
           </div>
           <div><Label>Department</Label>
             <SearchableSelect options={(depQ.data ?? []).map((d) => ({ value: d.id, label: d.name }))} value={departmentId}
-              onChange={(v) => { setDepartmentId(v); setSemesterId(null); }} placeholder="Choose department" disabled={!universityId} />
+              onChange={(v) => { setDepartmentId(v); setSemesterId(null); }} placeholder={!universityId ? "Pick university first" : "Choose department"} searchPlaceholder="Search…" disabled={!universityId} />
           </div>
           <div><Label>Semester</Label>
             <SearchableSelect options={(semQ.data ?? []).map((s) => ({ value: s.id, label: `Sem ${s.number}` }))} value={semesterId}
@@ -436,6 +481,7 @@ function SubjectsSection() {
     </Card>
   );
 }
+
 
 // ============ Roles (fixed grant) ============
 function RolesSection() {

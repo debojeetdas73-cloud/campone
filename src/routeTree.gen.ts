@@ -22,6 +22,7 @@ import { Route as AuthenticatedMarketplaceRouteImport } from './routes/_authenti
 import { Route as AuthenticatedLostFoundRouteImport } from './routes/_authenticated/lost-found'
 import { Route as AuthenticatedInternshipsRouteImport } from './routes/_authenticated/internships'
 import { Route as AuthenticatedExamRoutineRouteImport } from './routes/_authenticated/exam-routine'
+import { Route as AuthenticatedEventsRouteImport } from './routes/_authenticated/events'
 import { Route as AuthenticatedDownloadsRouteImport } from './routes/_authenticated/downloads'
 import { Route as AuthenticatedDashboardRouteImport } from './routes/_authenticated/dashboard'
 import { Route as AuthenticatedCgpaRouteImport } from './routes/_authenticated/cgpa'
@@ -96,6 +97,11 @@ const AuthenticatedExamRoutineRoute =
     path: '/exam-routine',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const AuthenticatedEventsRoute = AuthenticatedEventsRouteImport.update({
+  id: '/events',
+  path: '/events',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const AuthenticatedDownloadsRoute = AuthenticatedDownloadsRouteImport.update({
   id: '/downloads',
   path: '/downloads',
@@ -130,6 +136,7 @@ export interface FileRoutesByFullPath {
   '/cgpa': typeof AuthenticatedCgpaRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
   '/downloads': typeof AuthenticatedDownloadsRoute
+  '/events': typeof AuthenticatedEventsRoute
   '/exam-routine': typeof AuthenticatedExamRoutineRoute
   '/internships': typeof AuthenticatedInternshipsRoute
   '/lost-found': typeof AuthenticatedLostFoundRoute
@@ -149,6 +156,7 @@ export interface FileRoutesByTo {
   '/cgpa': typeof AuthenticatedCgpaRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
   '/downloads': typeof AuthenticatedDownloadsRoute
+  '/events': typeof AuthenticatedEventsRoute
   '/exam-routine': typeof AuthenticatedExamRoutineRoute
   '/internships': typeof AuthenticatedInternshipsRoute
   '/lost-found': typeof AuthenticatedLostFoundRoute
@@ -170,6 +178,7 @@ export interface FileRoutesById {
   '/_authenticated/cgpa': typeof AuthenticatedCgpaRoute
   '/_authenticated/dashboard': typeof AuthenticatedDashboardRoute
   '/_authenticated/downloads': typeof AuthenticatedDownloadsRoute
+  '/_authenticated/events': typeof AuthenticatedEventsRoute
   '/_authenticated/exam-routine': typeof AuthenticatedExamRoutineRoute
   '/_authenticated/internships': typeof AuthenticatedInternshipsRoute
   '/_authenticated/lost-found': typeof AuthenticatedLostFoundRoute
@@ -191,6 +200,7 @@ export interface FileRouteTypes {
     | '/cgpa'
     | '/dashboard'
     | '/downloads'
+    | '/events'
     | '/exam-routine'
     | '/internships'
     | '/lost-found'
@@ -210,6 +220,7 @@ export interface FileRouteTypes {
     | '/cgpa'
     | '/dashboard'
     | '/downloads'
+    | '/events'
     | '/exam-routine'
     | '/internships'
     | '/lost-found'
@@ -230,6 +241,7 @@ export interface FileRouteTypes {
     | '/_authenticated/cgpa'
     | '/_authenticated/dashboard'
     | '/_authenticated/downloads'
+    | '/_authenticated/events'
     | '/_authenticated/exam-routine'
     | '/_authenticated/internships'
     | '/_authenticated/lost-found'
@@ -341,6 +353,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedExamRoutineRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/events': {
+      id: '/_authenticated/events'
+      path: '/events'
+      fullPath: '/events'
+      preLoaderRoute: typeof AuthenticatedEventsRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/downloads': {
       id: '/_authenticated/downloads'
       path: '/downloads'
@@ -385,6 +404,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedCgpaRoute: typeof AuthenticatedCgpaRoute
   AuthenticatedDashboardRoute: typeof AuthenticatedDashboardRoute
   AuthenticatedDownloadsRoute: typeof AuthenticatedDownloadsRoute
+  AuthenticatedEventsRoute: typeof AuthenticatedEventsRoute
   AuthenticatedExamRoutineRoute: typeof AuthenticatedExamRoutineRoute
   AuthenticatedInternshipsRoute: typeof AuthenticatedInternshipsRoute
   AuthenticatedLostFoundRoute: typeof AuthenticatedLostFoundRoute
@@ -403,6 +423,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedCgpaRoute: AuthenticatedCgpaRoute,
   AuthenticatedDashboardRoute: AuthenticatedDashboardRoute,
   AuthenticatedDownloadsRoute: AuthenticatedDownloadsRoute,
+  AuthenticatedEventsRoute: AuthenticatedEventsRoute,
   AuthenticatedExamRoutineRoute: AuthenticatedExamRoutineRoute,
   AuthenticatedInternshipsRoute: AuthenticatedInternshipsRoute,
   AuthenticatedLostFoundRoute: AuthenticatedLostFoundRoute,
@@ -426,13 +447,3 @@ const rootRouteChildren: RootRouteChildren = {
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
-
-import type { getRouter } from './router.tsx'
-import type { startInstance } from './start.ts'
-declare module '@tanstack/react-start' {
-  interface Register {
-    ssr: true
-    router: Awaited<ReturnType<typeof getRouter>>
-    config: Awaited<ReturnType<typeof startInstance.getOptions>>
-  }
-}
