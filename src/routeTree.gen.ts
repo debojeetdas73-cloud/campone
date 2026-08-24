@@ -29,6 +29,7 @@ import { Route as AuthenticatedCgpaRouteImport } from './routes/_authenticated/c
 import { Route as AuthenticatedBacklogsRouteImport } from './routes/_authenticated/backlogs'
 import { Route as AuthenticatedAttendanceRouteImport } from './routes/_authenticated/attendance'
 import { Route as AuthenticatedAdminRouteImport } from './routes/_authenticated/admin'
+import { Route as ApiPublicBacklogRemindersRouteImport } from './routes/api/public/backlog-reminders'
 
 const AuthRoute = AuthRouteImport.update({
   id: '/auth',
@@ -133,6 +134,12 @@ const AuthenticatedAdminRoute = AuthenticatedAdminRouteImport.update({
   path: '/admin',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const ApiPublicBacklogRemindersRoute =
+  ApiPublicBacklogRemindersRouteImport.update({
+    id: '/api/public/backlog-reminders',
+    path: '/api/public/backlog-reminders',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -154,6 +161,7 @@ export interface FileRoutesByFullPath {
   '/projects': typeof AuthenticatedProjectsRoute
   '/pyq': typeof AuthenticatedPyqRoute
   '/university-links': typeof AuthenticatedUniversityLinksRoute
+  '/api/public/backlog-reminders': typeof ApiPublicBacklogRemindersRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -175,6 +183,7 @@ export interface FileRoutesByTo {
   '/projects': typeof AuthenticatedProjectsRoute
   '/pyq': typeof AuthenticatedPyqRoute
   '/university-links': typeof AuthenticatedUniversityLinksRoute
+  '/api/public/backlog-reminders': typeof ApiPublicBacklogRemindersRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -198,6 +207,7 @@ export interface FileRoutesById {
   '/_authenticated/projects': typeof AuthenticatedProjectsRoute
   '/_authenticated/pyq': typeof AuthenticatedPyqRoute
   '/_authenticated/university-links': typeof AuthenticatedUniversityLinksRoute
+  '/api/public/backlog-reminders': typeof ApiPublicBacklogRemindersRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -221,6 +231,7 @@ export interface FileRouteTypes {
     | '/projects'
     | '/pyq'
     | '/university-links'
+    | '/api/public/backlog-reminders'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -242,6 +253,7 @@ export interface FileRouteTypes {
     | '/projects'
     | '/pyq'
     | '/university-links'
+    | '/api/public/backlog-reminders'
   id:
     | '__root__'
     | '/'
@@ -264,12 +276,14 @@ export interface FileRouteTypes {
     | '/_authenticated/projects'
     | '/_authenticated/pyq'
     | '/_authenticated/university-links'
+    | '/api/public/backlog-reminders'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
   AuthRoute: typeof AuthRoute
+  ApiPublicBacklogRemindersRoute: typeof ApiPublicBacklogRemindersRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -414,6 +428,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/api/public/backlog-reminders': {
+      id: '/api/public/backlog-reminders'
+      path: '/api/public/backlog-reminders'
+      fullPath: '/api/public/backlog-reminders'
+      preLoaderRoute: typeof ApiPublicBacklogRemindersRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -464,6 +485,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
   AuthRoute: AuthRoute,
+  ApiPublicBacklogRemindersRoute: ApiPublicBacklogRemindersRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
