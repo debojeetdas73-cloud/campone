@@ -40,9 +40,11 @@ const primary = [
   { title: "Notes", url: "/notes", icon: BookOpen },
   { title: "PYQ", url: "/pyq", icon: FileText },
   { title: "Exam Routine", url: "/exam-routine", icon: CalendarDays },
+  { title: "Backlogs", url: "/backlogs", icon: AlertTriangle },
   { title: "Attendance", url: "/attendance", icon: ClipboardCheck },
   { title: "CGPA", url: "/cgpa", icon: Calculator },
 ] as const;
+
 
 const community = [
   { title: "Events", url: "/events", icon: Sparkles },
