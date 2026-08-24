@@ -85,6 +85,82 @@ export type Database = {
         }
         Relationships: []
       }
+      backlog_reminders: {
+        Row: {
+          backlog_id: string
+          id: string
+          milestone: string
+          sent_at: string
+          user_id: string
+        }
+        Insert: {
+          backlog_id: string
+          id?: string
+          milestone: string
+          sent_at?: string
+          user_id: string
+        }
+        Update: {
+          backlog_id?: string
+          id?: string
+          milestone?: string
+          sent_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "backlog_reminders_backlog_id_fkey"
+            columns: ["backlog_id"]
+            isOneToOne: false
+            referencedRelation: "backlogs"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      backlogs: {
+        Row: {
+          created_at: string
+          exam_date: string | null
+          id: string
+          semester_label: string
+          status: string
+          subject_id: string | null
+          subject_name: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          exam_date?: string | null
+          id?: string
+          semester_label: string
+          status?: string
+          subject_id?: string | null
+          subject_name: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          exam_date?: string | null
+          id?: string
+          semester_label?: string
+          status?: string
+          subject_id?: string | null
+          subject_name?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "backlogs_subject_id_fkey"
+            columns: ["subject_id"]
+            isOneToOne: false
+            referencedRelation: "subjects"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       colleges: {
         Row: {
           academic_status: string | null
