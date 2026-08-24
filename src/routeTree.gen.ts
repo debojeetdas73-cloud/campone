@@ -26,6 +26,7 @@ import { Route as AuthenticatedEventsRouteImport } from './routes/_authenticated
 import { Route as AuthenticatedDownloadsRouteImport } from './routes/_authenticated/downloads'
 import { Route as AuthenticatedDashboardRouteImport } from './routes/_authenticated/dashboard'
 import { Route as AuthenticatedCgpaRouteImport } from './routes/_authenticated/cgpa'
+import { Route as AuthenticatedBacklogsRouteImport } from './routes/_authenticated/backlogs'
 import { Route as AuthenticatedAttendanceRouteImport } from './routes/_authenticated/attendance'
 import { Route as AuthenticatedAdminRouteImport } from './routes/_authenticated/admin'
 
@@ -117,6 +118,11 @@ const AuthenticatedCgpaRoute = AuthenticatedCgpaRouteImport.update({
   path: '/cgpa',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedBacklogsRoute = AuthenticatedBacklogsRouteImport.update({
+  id: '/backlogs',
+  path: '/backlogs',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const AuthenticatedAttendanceRoute = AuthenticatedAttendanceRouteImport.update({
   id: '/attendance',
   path: '/attendance',
@@ -133,6 +139,7 @@ export interface FileRoutesByFullPath {
   '/auth': typeof AuthRoute
   '/admin': typeof AuthenticatedAdminRoute
   '/attendance': typeof AuthenticatedAttendanceRoute
+  '/backlogs': typeof AuthenticatedBacklogsRoute
   '/cgpa': typeof AuthenticatedCgpaRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
   '/downloads': typeof AuthenticatedDownloadsRoute
@@ -153,6 +160,7 @@ export interface FileRoutesByTo {
   '/auth': typeof AuthRoute
   '/admin': typeof AuthenticatedAdminRoute
   '/attendance': typeof AuthenticatedAttendanceRoute
+  '/backlogs': typeof AuthenticatedBacklogsRoute
   '/cgpa': typeof AuthenticatedCgpaRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
   '/downloads': typeof AuthenticatedDownloadsRoute
@@ -175,6 +183,7 @@ export interface FileRoutesById {
   '/auth': typeof AuthRoute
   '/_authenticated/admin': typeof AuthenticatedAdminRoute
   '/_authenticated/attendance': typeof AuthenticatedAttendanceRoute
+  '/_authenticated/backlogs': typeof AuthenticatedBacklogsRoute
   '/_authenticated/cgpa': typeof AuthenticatedCgpaRoute
   '/_authenticated/dashboard': typeof AuthenticatedDashboardRoute
   '/_authenticated/downloads': typeof AuthenticatedDownloadsRoute
@@ -197,6 +206,7 @@ export interface FileRouteTypes {
     | '/auth'
     | '/admin'
     | '/attendance'
+    | '/backlogs'
     | '/cgpa'
     | '/dashboard'
     | '/downloads'
@@ -217,6 +227,7 @@ export interface FileRouteTypes {
     | '/auth'
     | '/admin'
     | '/attendance'
+    | '/backlogs'
     | '/cgpa'
     | '/dashboard'
     | '/downloads'
@@ -238,6 +249,7 @@ export interface FileRouteTypes {
     | '/auth'
     | '/_authenticated/admin'
     | '/_authenticated/attendance'
+    | '/_authenticated/backlogs'
     | '/_authenticated/cgpa'
     | '/_authenticated/dashboard'
     | '/_authenticated/downloads'
@@ -381,6 +393,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedCgpaRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/backlogs': {
+      id: '/_authenticated/backlogs'
+      path: '/backlogs'
+      fullPath: '/backlogs'
+      preLoaderRoute: typeof AuthenticatedBacklogsRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/attendance': {
       id: '/_authenticated/attendance'
       path: '/attendance'
@@ -401,6 +420,7 @@ declare module '@tanstack/react-router' {
 interface AuthenticatedRouteRouteChildren {
   AuthenticatedAdminRoute: typeof AuthenticatedAdminRoute
   AuthenticatedAttendanceRoute: typeof AuthenticatedAttendanceRoute
+  AuthenticatedBacklogsRoute: typeof AuthenticatedBacklogsRoute
   AuthenticatedCgpaRoute: typeof AuthenticatedCgpaRoute
   AuthenticatedDashboardRoute: typeof AuthenticatedDashboardRoute
   AuthenticatedDownloadsRoute: typeof AuthenticatedDownloadsRoute
@@ -420,6 +440,7 @@ interface AuthenticatedRouteRouteChildren {
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedAdminRoute: AuthenticatedAdminRoute,
   AuthenticatedAttendanceRoute: AuthenticatedAttendanceRoute,
+  AuthenticatedBacklogsRoute: AuthenticatedBacklogsRoute,
   AuthenticatedCgpaRoute: AuthenticatedCgpaRoute,
   AuthenticatedDashboardRoute: AuthenticatedDashboardRoute,
   AuthenticatedDownloadsRoute: AuthenticatedDownloadsRoute,
