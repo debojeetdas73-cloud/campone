@@ -44,9 +44,11 @@ const primary = [
   { title: "PYQ", url: "/pyq", icon: FileText },
   { title: "Notice Board", url: "/notice-board", icon: Megaphone },
   { title: "Exam Routine", url: "/exam-routine", icon: CalendarDays },
+  { title: "Backlogs", url: "/backlogs", icon: AlertTriangle },
   { title: "Attendance", url: "/attendance", icon: ClipboardCheck },
   { title: "CGPA", url: "/cgpa", icon: Calculator },
 ] as const;
+
 
 const community = [
   { title: "Clubs", url: "/clubs/", icon: Users },
