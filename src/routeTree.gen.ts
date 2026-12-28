@@ -9,71 +9,120 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
-import { Route as AuthRouteImport } from './routes/auth'
-import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as IndexRouteImport } from './routes/index'
-import { Route as AuthenticatedUniversityLinksRouteImport } from './routes/_authenticated/university-links'
-import { Route as AuthenticatedPyqRouteImport } from './routes/_authenticated/pyq'
-import { Route as AuthenticatedProjectsRouteImport } from './routes/_authenticated/projects'
-import { Route as AuthenticatedProfileRouteImport } from './routes/_authenticated/profile'
-import { Route as AuthenticatedOnboardingRouteImport } from './routes/_authenticated/onboarding'
-import { Route as AuthenticatedNotesRouteImport } from './routes/_authenticated/notes'
-import { Route as AuthenticatedMarketplaceRouteImport } from './routes/_authenticated/marketplace'
-import { Route as AuthenticatedLostFoundRouteImport } from './routes/_authenticated/lost-found'
-import { Route as AuthenticatedInternshipsRouteImport } from './routes/_authenticated/internships'
-import { Route as AuthenticatedExamRoutineRouteImport } from './routes/_authenticated/exam-routine'
-import { Route as AuthenticatedEventsRouteImport } from './routes/_authenticated/events'
-import { Route as AuthenticatedDownloadsRouteImport } from './routes/_authenticated/downloads'
-import { Route as AuthenticatedDashboardRouteImport } from './routes/_authenticated/dashboard'
-import { Route as AuthenticatedCgpaRouteImport } from './routes/_authenticated/cgpa'
-import { Route as AuthenticatedBacklogsRouteImport } from './routes/_authenticated/backlogs'
+import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
+import { Route as AuthRouteImport } from './routes/auth'
+import { Route as AuthenticatedAdminOldRouteImport } from './routes/_authenticated/admin-old'
 import { Route as AuthenticatedAttendanceRouteImport } from './routes/_authenticated/attendance'
-import { Route as AuthenticatedAdminRouteImport } from './routes/_authenticated/admin'
+import { Route as AuthenticatedBacklogsRouteImport } from './routes/_authenticated/backlogs'
+import { Route as AuthenticatedBooksRouteImport } from './routes/_authenticated/books'
+import { Route as AuthenticatedCgpaRouteImport } from './routes/_authenticated/cgpa'
+import { Route as AuthenticatedDashboardRouteImport } from './routes/_authenticated/dashboard'
+import { Route as AuthenticatedDocumentsRouteImport } from './routes/_authenticated/documents'
+import { Route as AuthenticatedDownloadsRouteImport } from './routes/_authenticated/downloads'
+import { Route as AuthenticatedEventsRouteImport } from './routes/_authenticated/events'
+import { Route as AuthenticatedExamRoutineRouteImport } from './routes/_authenticated/exam-routine'
+import { Route as AuthenticatedInternshipsRouteImport } from './routes/_authenticated/internships'
+import { Route as AuthenticatedLostFoundRouteImport } from './routes/_authenticated/lost-found'
+import { Route as AuthenticatedMarketplaceRouteImport } from './routes/_authenticated/marketplace'
+import { Route as AuthenticatedNotesRouteImport } from './routes/_authenticated/notes'
+import { Route as AuthenticatedNoticeBoardRouteImport } from './routes/_authenticated/notice-board'
+import { Route as AuthenticatedOnboardingRouteImport } from './routes/_authenticated/onboarding'
+import { Route as AuthenticatedProfileRouteImport } from './routes/_authenticated/profile'
+import { Route as AuthenticatedProjectsRouteImport } from './routes/_authenticated/projects'
+import { Route as AuthenticatedPyqRouteImport } from './routes/_authenticated/pyq'
+import { Route as AuthenticatedUniversityLinksRouteImport } from './routes/_authenticated/university-links'
+import { Route as ClubsIndexRouteImport } from './routes/clubs/index'
+import { Route as ClubsClubIdRouteImport } from './routes/clubs/$clubId'
+import { Route as ClubsApplyRouteImport } from './routes/clubs/apply'
+import { Route as ClubsMyApplicationsRouteImport } from './routes/clubs/my-applications'
+import { Route as AuthenticatedAdminIndexRouteImport } from './routes/_authenticated/admin/index'
+import { Route as AuthenticatedAdminClubVerificationRouteImport } from './routes/_authenticated/admin/club-verification'
+import { Route as AuthenticatedBusinessHubIndexRouteImport } from './routes/_authenticated/business-hub/index'
+import { Route as AuthenticatedBusinessHubSlugRouteImport } from './routes/_authenticated/business-hub/$slug'
+import { Route as AuthenticatedBusinessHubSellerRouteImport } from './routes/_authenticated/business-hub/seller'
 import { Route as ApiPublicBacklogRemindersRouteImport } from './routes/api/public/backlog-reminders'
+import { Route as AuthenticatedAdminComponentsCollegesCollegeSearchRouteImport } from './routes/_authenticated/admin/components/colleges/CollegeSearch'
+import { Route as AuthenticatedAdminComponentsCollegesCollegeStatsRouteImport } from './routes/_authenticated/admin/components/colleges/CollegeStats'
+import { Route as AuthenticatedAdminComponentsCollegesDeleteCollegeRouteImport } from './routes/_authenticated/admin/components/colleges/DeleteCollege'
+import { Route as AuthenticatedAdminComponentsDepartmentsDeleteDepartmentRouteImport } from './routes/_authenticated/admin/components/departments/DeleteDepartment'
+import { Route as AuthenticatedAdminComponentsUniversitiesLogoUploaderRouteImport } from './routes/_authenticated/admin/components/universities/LogoUploader'
+import { Route as AuthenticatedAdminComponentsUniversitiesUniversitiesRouteImport } from './routes/_authenticated/admin/components/universities/Universities'
 
-const AuthRoute = AuthRouteImport.update({
-  id: '/auth',
-  path: '/auth',
+const IndexRoute = IndexRouteImport.update({
+  id: '/',
+  path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AuthenticatedRouteRoute = AuthenticatedRouteRouteImport.update({
   id: '/_authenticated',
   getParentRoute: () => rootRouteImport,
 } as any)
-const IndexRoute = IndexRouteImport.update({
-  id: '/',
-  path: '/',
+const AuthRoute = AuthRouteImport.update({
+  id: '/auth',
+  path: '/auth',
   getParentRoute: () => rootRouteImport,
 } as any)
-const AuthenticatedUniversityLinksRoute =
-  AuthenticatedUniversityLinksRouteImport.update({
-    id: '/university-links',
-    path: '/university-links',
+const AuthenticatedAdminOldRoute = AuthenticatedAdminOldRouteImport.update({
+  id: '/admin-old',
+  path: '/admin-old',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedAttendanceRoute = AuthenticatedAttendanceRouteImport.update({
+  id: '/attendance',
+  path: '/attendance',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedBacklogsRoute = AuthenticatedBacklogsRouteImport.update({
+  id: '/backlogs',
+  path: '/backlogs',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedBooksRoute = AuthenticatedBooksRouteImport.update({
+  id: '/books',
+  path: '/books',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedCgpaRoute = AuthenticatedCgpaRouteImport.update({
+  id: '/cgpa',
+  path: '/cgpa',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedDashboardRoute = AuthenticatedDashboardRouteImport.update({
+  id: '/dashboard',
+  path: '/dashboard',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedDocumentsRoute = AuthenticatedDocumentsRouteImport.update({
+  id: '/documents',
+  path: '/documents',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedDownloadsRoute = AuthenticatedDownloadsRouteImport.update({
+  id: '/downloads',
+  path: '/downloads',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedEventsRoute = AuthenticatedEventsRouteImport.update({
+  id: '/events',
+  path: '/events',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedExamRoutineRoute =
+  AuthenticatedExamRoutineRouteImport.update({
+    id: '/exam-routine',
+    path: '/exam-routine',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
-const AuthenticatedPyqRoute = AuthenticatedPyqRouteImport.update({
-  id: '/pyq',
-  path: '/pyq',
-  getParentRoute: () => AuthenticatedRouteRoute,
-} as any)
-const AuthenticatedProjectsRoute = AuthenticatedProjectsRouteImport.update({
-  id: '/projects',
-  path: '/projects',
-  getParentRoute: () => AuthenticatedRouteRoute,
-} as any)
-const AuthenticatedProfileRoute = AuthenticatedProfileRouteImport.update({
-  id: '/profile',
-  path: '/profile',
-  getParentRoute: () => AuthenticatedRouteRoute,
-} as any)
-const AuthenticatedOnboardingRoute = AuthenticatedOnboardingRouteImport.update({
-  id: '/onboarding',
-  path: '/onboarding',
-  getParentRoute: () => AuthenticatedRouteRoute,
-} as any)
-const AuthenticatedNotesRoute = AuthenticatedNotesRouteImport.update({
-  id: '/notes',
-  path: '/notes',
+const AuthenticatedInternshipsRoute =
+  AuthenticatedInternshipsRouteImport.update({
+    id: '/internships',
+    path: '/internships',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedLostFoundRoute = AuthenticatedLostFoundRouteImport.update({
+  id: '/lost-found',
+  path: '/lost-found',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
 const AuthenticatedMarketplaceRoute =
@@ -82,73 +131,145 @@ const AuthenticatedMarketplaceRoute =
     path: '/marketplace',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
-const AuthenticatedLostFoundRoute = AuthenticatedLostFoundRouteImport.update({
-  id: '/lost-found',
-  path: '/lost-found',
+const AuthenticatedNotesRoute = AuthenticatedNotesRouteImport.update({
+  id: '/notes',
+  path: '/notes',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
-const AuthenticatedInternshipsRoute =
-  AuthenticatedInternshipsRouteImport.update({
-    id: '/internships',
-    path: '/internships',
+const AuthenticatedNoticeBoardRoute =
+  AuthenticatedNoticeBoardRouteImport.update({
+    id: '/notice-board',
+    path: '/notice-board',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
-const AuthenticatedExamRoutineRoute =
-  AuthenticatedExamRoutineRouteImport.update({
-    id: '/exam-routine',
-    path: '/exam-routine',
+const AuthenticatedOnboardingRoute = AuthenticatedOnboardingRouteImport.update({
+  id: '/onboarding',
+  path: '/onboarding',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedProfileRoute = AuthenticatedProfileRouteImport.update({
+  id: '/profile',
+  path: '/profile',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedProjectsRoute = AuthenticatedProjectsRouteImport.update({
+  id: '/projects',
+  path: '/projects',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedPyqRoute = AuthenticatedPyqRouteImport.update({
+  id: '/pyq',
+  path: '/pyq',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedUniversityLinksRoute =
+  AuthenticatedUniversityLinksRouteImport.update({
+    id: '/university-links',
+    path: '/university-links',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
-const AuthenticatedEventsRoute = AuthenticatedEventsRouteImport.update({
-  id: '/events',
-  path: '/events',
+const ClubsIndexRoute = ClubsIndexRouteImport.update({
+  id: '/clubs/',
+  path: '/clubs/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ClubsClubIdRoute = ClubsClubIdRouteImport.update({
+  id: '/clubs/$clubId',
+  path: '/clubs/$clubId',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ClubsApplyRoute = ClubsApplyRouteImport.update({
+  id: '/clubs/apply',
+  path: '/clubs/apply',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ClubsMyApplicationsRoute = ClubsMyApplicationsRouteImport.update({
+  id: '/clubs/my-applications',
+  path: '/clubs/my-applications',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AuthenticatedAdminIndexRoute = AuthenticatedAdminIndexRouteImport.update({
+  id: '/admin/',
+  path: '/admin/',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
-const AuthenticatedDownloadsRoute = AuthenticatedDownloadsRouteImport.update({
-  id: '/downloads',
-  path: '/downloads',
-  getParentRoute: () => AuthenticatedRouteRoute,
-} as any)
-const AuthenticatedDashboardRoute = AuthenticatedDashboardRouteImport.update({
-  id: '/dashboard',
-  path: '/dashboard',
-  getParentRoute: () => AuthenticatedRouteRoute,
-} as any)
-const AuthenticatedCgpaRoute = AuthenticatedCgpaRouteImport.update({
-  id: '/cgpa',
-  path: '/cgpa',
-  getParentRoute: () => AuthenticatedRouteRoute,
-} as any)
-const AuthenticatedBacklogsRoute = AuthenticatedBacklogsRouteImport.update({
-  id: '/backlogs',
-  path: '/backlogs',
-  getParentRoute: () => AuthenticatedRouteRoute,
-} as any)
-const AuthenticatedAttendanceRoute = AuthenticatedAttendanceRouteImport.update({
-  id: '/attendance',
-  path: '/attendance',
-  getParentRoute: () => AuthenticatedRouteRoute,
-} as any)
-const AuthenticatedAdminRoute = AuthenticatedAdminRouteImport.update({
-  id: '/admin',
-  path: '/admin',
-  getParentRoute: () => AuthenticatedRouteRoute,
-} as any)
+const AuthenticatedAdminClubVerificationRoute =
+  AuthenticatedAdminClubVerificationRouteImport.update({
+    id: '/admin/club-verification',
+    path: '/admin/club-verification',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedBusinessHubIndexRoute =
+  AuthenticatedBusinessHubIndexRouteImport.update({
+    id: '/business-hub/',
+    path: '/business-hub/',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedBusinessHubSlugRoute =
+  AuthenticatedBusinessHubSlugRouteImport.update({
+    id: '/business-hub/$slug',
+    path: '/business-hub/$slug',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedBusinessHubSellerRoute =
+  AuthenticatedBusinessHubSellerRouteImport.update({
+    id: '/business-hub/seller',
+    path: '/business-hub/seller',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const ApiPublicBacklogRemindersRoute =
   ApiPublicBacklogRemindersRouteImport.update({
     id: '/api/public/backlog-reminders',
     path: '/api/public/backlog-reminders',
     getParentRoute: () => rootRouteImport,
   } as any)
+const AuthenticatedAdminComponentsCollegesCollegeSearchRoute =
+  AuthenticatedAdminComponentsCollegesCollegeSearchRouteImport.update({
+    id: '/admin/components/colleges/CollegeSearch',
+    path: '/admin/components/colleges/CollegeSearch',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedAdminComponentsCollegesCollegeStatsRoute =
+  AuthenticatedAdminComponentsCollegesCollegeStatsRouteImport.update({
+    id: '/admin/components/colleges/CollegeStats',
+    path: '/admin/components/colleges/CollegeStats',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedAdminComponentsCollegesDeleteCollegeRoute =
+  AuthenticatedAdminComponentsCollegesDeleteCollegeRouteImport.update({
+    id: '/admin/components/colleges/DeleteCollege',
+    path: '/admin/components/colleges/DeleteCollege',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedAdminComponentsDepartmentsDeleteDepartmentRoute =
+  AuthenticatedAdminComponentsDepartmentsDeleteDepartmentRouteImport.update({
+    id: '/admin/components/departments/DeleteDepartment',
+    path: '/admin/components/departments/DeleteDepartment',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedAdminComponentsUniversitiesLogoUploaderRoute =
+  AuthenticatedAdminComponentsUniversitiesLogoUploaderRouteImport.update({
+    id: '/admin/components/universities/LogoUploader',
+    path: '/admin/components/universities/LogoUploader',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedAdminComponentsUniversitiesUniversitiesRoute =
+  AuthenticatedAdminComponentsUniversitiesUniversitiesRouteImport.update({
+    id: '/admin/components/universities/Universities',
+    path: '/admin/components/universities/Universities',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
-  '/admin': typeof AuthenticatedAdminRoute
+  '/admin-old': typeof AuthenticatedAdminOldRoute
   '/attendance': typeof AuthenticatedAttendanceRoute
   '/backlogs': typeof AuthenticatedBacklogsRoute
+  '/books': typeof AuthenticatedBooksRoute
   '/cgpa': typeof AuthenticatedCgpaRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
+  '/documents': typeof AuthenticatedDocumentsRoute
   '/downloads': typeof AuthenticatedDownloadsRoute
   '/events': typeof AuthenticatedEventsRoute
   '/exam-routine': typeof AuthenticatedExamRoutineRoute
@@ -156,21 +277,39 @@ export interface FileRoutesByFullPath {
   '/lost-found': typeof AuthenticatedLostFoundRoute
   '/marketplace': typeof AuthenticatedMarketplaceRoute
   '/notes': typeof AuthenticatedNotesRoute
+  '/notice-board': typeof AuthenticatedNoticeBoardRoute
   '/onboarding': typeof AuthenticatedOnboardingRoute
   '/profile': typeof AuthenticatedProfileRoute
   '/projects': typeof AuthenticatedProjectsRoute
   '/pyq': typeof AuthenticatedPyqRoute
   '/university-links': typeof AuthenticatedUniversityLinksRoute
+  '/clubs/$clubId': typeof ClubsClubIdRoute
+  '/clubs/apply': typeof ClubsApplyRoute
+  '/clubs/my-applications': typeof ClubsMyApplicationsRoute
+  '/clubs/': typeof ClubsIndexRoute
+  '/admin/club-verification': typeof AuthenticatedAdminClubVerificationRoute
+  '/business-hub/$slug': typeof AuthenticatedBusinessHubSlugRoute
+  '/business-hub/seller': typeof AuthenticatedBusinessHubSellerRoute
   '/api/public/backlog-reminders': typeof ApiPublicBacklogRemindersRoute
+  '/admin/': typeof AuthenticatedAdminIndexRoute
+  '/business-hub/': typeof AuthenticatedBusinessHubIndexRoute
+  '/admin/components/colleges/CollegeSearch': typeof AuthenticatedAdminComponentsCollegesCollegeSearchRoute
+  '/admin/components/colleges/CollegeStats': typeof AuthenticatedAdminComponentsCollegesCollegeStatsRoute
+  '/admin/components/colleges/DeleteCollege': typeof AuthenticatedAdminComponentsCollegesDeleteCollegeRoute
+  '/admin/components/departments/DeleteDepartment': typeof AuthenticatedAdminComponentsDepartmentsDeleteDepartmentRoute
+  '/admin/components/universities/LogoUploader': typeof AuthenticatedAdminComponentsUniversitiesLogoUploaderRoute
+  '/admin/components/universities/Universities': typeof AuthenticatedAdminComponentsUniversitiesUniversitiesRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
-  '/admin': typeof AuthenticatedAdminRoute
+  '/admin-old': typeof AuthenticatedAdminOldRoute
   '/attendance': typeof AuthenticatedAttendanceRoute
   '/backlogs': typeof AuthenticatedBacklogsRoute
+  '/books': typeof AuthenticatedBooksRoute
   '/cgpa': typeof AuthenticatedCgpaRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
+  '/documents': typeof AuthenticatedDocumentsRoute
   '/downloads': typeof AuthenticatedDownloadsRoute
   '/events': typeof AuthenticatedEventsRoute
   '/exam-routine': typeof AuthenticatedExamRoutineRoute
@@ -178,23 +317,41 @@ export interface FileRoutesByTo {
   '/lost-found': typeof AuthenticatedLostFoundRoute
   '/marketplace': typeof AuthenticatedMarketplaceRoute
   '/notes': typeof AuthenticatedNotesRoute
+  '/notice-board': typeof AuthenticatedNoticeBoardRoute
   '/onboarding': typeof AuthenticatedOnboardingRoute
   '/profile': typeof AuthenticatedProfileRoute
   '/projects': typeof AuthenticatedProjectsRoute
   '/pyq': typeof AuthenticatedPyqRoute
   '/university-links': typeof AuthenticatedUniversityLinksRoute
+  '/clubs/$clubId': typeof ClubsClubIdRoute
+  '/clubs/apply': typeof ClubsApplyRoute
+  '/clubs/my-applications': typeof ClubsMyApplicationsRoute
+  '/clubs': typeof ClubsIndexRoute
+  '/admin/club-verification': typeof AuthenticatedAdminClubVerificationRoute
+  '/business-hub/$slug': typeof AuthenticatedBusinessHubSlugRoute
+  '/business-hub/seller': typeof AuthenticatedBusinessHubSellerRoute
   '/api/public/backlog-reminders': typeof ApiPublicBacklogRemindersRoute
+  '/admin': typeof AuthenticatedAdminIndexRoute
+  '/business-hub': typeof AuthenticatedBusinessHubIndexRoute
+  '/admin/components/colleges/CollegeSearch': typeof AuthenticatedAdminComponentsCollegesCollegeSearchRoute
+  '/admin/components/colleges/CollegeStats': typeof AuthenticatedAdminComponentsCollegesCollegeStatsRoute
+  '/admin/components/colleges/DeleteCollege': typeof AuthenticatedAdminComponentsCollegesDeleteCollegeRoute
+  '/admin/components/departments/DeleteDepartment': typeof AuthenticatedAdminComponentsDepartmentsDeleteDepartmentRoute
+  '/admin/components/universities/LogoUploader': typeof AuthenticatedAdminComponentsUniversitiesLogoUploaderRoute
+  '/admin/components/universities/Universities': typeof AuthenticatedAdminComponentsUniversitiesUniversitiesRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
   '/auth': typeof AuthRoute
-  '/_authenticated/admin': typeof AuthenticatedAdminRoute
+  '/_authenticated/admin-old': typeof AuthenticatedAdminOldRoute
   '/_authenticated/attendance': typeof AuthenticatedAttendanceRoute
   '/_authenticated/backlogs': typeof AuthenticatedBacklogsRoute
+  '/_authenticated/books': typeof AuthenticatedBooksRoute
   '/_authenticated/cgpa': typeof AuthenticatedCgpaRoute
   '/_authenticated/dashboard': typeof AuthenticatedDashboardRoute
+  '/_authenticated/documents': typeof AuthenticatedDocumentsRoute
   '/_authenticated/downloads': typeof AuthenticatedDownloadsRoute
   '/_authenticated/events': typeof AuthenticatedEventsRoute
   '/_authenticated/exam-routine': typeof AuthenticatedExamRoutineRoute
@@ -202,23 +359,41 @@ export interface FileRoutesById {
   '/_authenticated/lost-found': typeof AuthenticatedLostFoundRoute
   '/_authenticated/marketplace': typeof AuthenticatedMarketplaceRoute
   '/_authenticated/notes': typeof AuthenticatedNotesRoute
+  '/_authenticated/notice-board': typeof AuthenticatedNoticeBoardRoute
   '/_authenticated/onboarding': typeof AuthenticatedOnboardingRoute
   '/_authenticated/profile': typeof AuthenticatedProfileRoute
   '/_authenticated/projects': typeof AuthenticatedProjectsRoute
   '/_authenticated/pyq': typeof AuthenticatedPyqRoute
   '/_authenticated/university-links': typeof AuthenticatedUniversityLinksRoute
+  '/clubs/$clubId': typeof ClubsClubIdRoute
+  '/clubs/apply': typeof ClubsApplyRoute
+  '/clubs/my-applications': typeof ClubsMyApplicationsRoute
+  '/clubs/': typeof ClubsIndexRoute
+  '/_authenticated/admin/club-verification': typeof AuthenticatedAdminClubVerificationRoute
+  '/_authenticated/business-hub/$slug': typeof AuthenticatedBusinessHubSlugRoute
+  '/_authenticated/business-hub/seller': typeof AuthenticatedBusinessHubSellerRoute
   '/api/public/backlog-reminders': typeof ApiPublicBacklogRemindersRoute
+  '/_authenticated/admin/': typeof AuthenticatedAdminIndexRoute
+  '/_authenticated/business-hub/': typeof AuthenticatedBusinessHubIndexRoute
+  '/_authenticated/admin/components/colleges/CollegeSearch': typeof AuthenticatedAdminComponentsCollegesCollegeSearchRoute
+  '/_authenticated/admin/components/colleges/CollegeStats': typeof AuthenticatedAdminComponentsCollegesCollegeStatsRoute
+  '/_authenticated/admin/components/colleges/DeleteCollege': typeof AuthenticatedAdminComponentsCollegesDeleteCollegeRoute
+  '/_authenticated/admin/components/departments/DeleteDepartment': typeof AuthenticatedAdminComponentsDepartmentsDeleteDepartmentRoute
+  '/_authenticated/admin/components/universities/LogoUploader': typeof AuthenticatedAdminComponentsUniversitiesLogoUploaderRoute
+  '/_authenticated/admin/components/universities/Universities': typeof AuthenticatedAdminComponentsUniversitiesUniversitiesRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
     | '/auth'
-    | '/admin'
+    | '/admin-old'
     | '/attendance'
     | '/backlogs'
+    | '/books'
     | '/cgpa'
     | '/dashboard'
+    | '/documents'
     | '/downloads'
     | '/events'
     | '/exam-routine'
@@ -226,21 +401,39 @@ export interface FileRouteTypes {
     | '/lost-found'
     | '/marketplace'
     | '/notes'
+    | '/notice-board'
     | '/onboarding'
     | '/profile'
     | '/projects'
     | '/pyq'
     | '/university-links'
+    | '/clubs/$clubId'
+    | '/clubs/apply'
+    | '/clubs/my-applications'
+    | '/clubs/'
+    | '/admin/club-verification'
+    | '/business-hub/$slug'
+    | '/business-hub/seller'
     | '/api/public/backlog-reminders'
+    | '/admin/'
+    | '/business-hub/'
+    | '/admin/components/colleges/CollegeSearch'
+    | '/admin/components/colleges/CollegeStats'
+    | '/admin/components/colleges/DeleteCollege'
+    | '/admin/components/departments/DeleteDepartment'
+    | '/admin/components/universities/LogoUploader'
+    | '/admin/components/universities/Universities'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
     | '/auth'
-    | '/admin'
+    | '/admin-old'
     | '/attendance'
     | '/backlogs'
+    | '/books'
     | '/cgpa'
     | '/dashboard'
+    | '/documents'
     | '/downloads'
     | '/events'
     | '/exam-routine'
@@ -248,22 +441,40 @@ export interface FileRouteTypes {
     | '/lost-found'
     | '/marketplace'
     | '/notes'
+    | '/notice-board'
     | '/onboarding'
     | '/profile'
     | '/projects'
     | '/pyq'
     | '/university-links'
+    | '/clubs/$clubId'
+    | '/clubs/apply'
+    | '/clubs/my-applications'
+    | '/clubs'
+    | '/admin/club-verification'
+    | '/business-hub/$slug'
+    | '/business-hub/seller'
     | '/api/public/backlog-reminders'
+    | '/admin'
+    | '/business-hub'
+    | '/admin/components/colleges/CollegeSearch'
+    | '/admin/components/colleges/CollegeStats'
+    | '/admin/components/colleges/DeleteCollege'
+    | '/admin/components/departments/DeleteDepartment'
+    | '/admin/components/universities/LogoUploader'
+    | '/admin/components/universities/Universities'
   id:
     | '__root__'
     | '/'
     | '/_authenticated'
     | '/auth'
-    | '/_authenticated/admin'
+    | '/_authenticated/admin-old'
     | '/_authenticated/attendance'
     | '/_authenticated/backlogs'
+    | '/_authenticated/books'
     | '/_authenticated/cgpa'
     | '/_authenticated/dashboard'
+    | '/_authenticated/documents'
     | '/_authenticated/downloads'
     | '/_authenticated/events'
     | '/_authenticated/exam-routine'
@@ -271,28 +482,48 @@ export interface FileRouteTypes {
     | '/_authenticated/lost-found'
     | '/_authenticated/marketplace'
     | '/_authenticated/notes'
+    | '/_authenticated/notice-board'
     | '/_authenticated/onboarding'
     | '/_authenticated/profile'
     | '/_authenticated/projects'
     | '/_authenticated/pyq'
     | '/_authenticated/university-links'
+    | '/clubs/$clubId'
+    | '/clubs/apply'
+    | '/clubs/my-applications'
+    | '/clubs/'
+    | '/_authenticated/admin/club-verification'
+    | '/_authenticated/business-hub/$slug'
+    | '/_authenticated/business-hub/seller'
     | '/api/public/backlog-reminders'
+    | '/_authenticated/admin/'
+    | '/_authenticated/business-hub/'
+    | '/_authenticated/admin/components/colleges/CollegeSearch'
+    | '/_authenticated/admin/components/colleges/CollegeStats'
+    | '/_authenticated/admin/components/colleges/DeleteCollege'
+    | '/_authenticated/admin/components/departments/DeleteDepartment'
+    | '/_authenticated/admin/components/universities/LogoUploader'
+    | '/_authenticated/admin/components/universities/Universities'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
   AuthRoute: typeof AuthRoute
+  ClubsClubIdRoute: typeof ClubsClubIdRoute
+  ClubsApplyRoute: typeof ClubsApplyRoute
+  ClubsMyApplicationsRoute: typeof ClubsMyApplicationsRoute
+  ClubsIndexRoute: typeof ClubsIndexRoute
   ApiPublicBacklogRemindersRoute: typeof ApiPublicBacklogRemindersRoute
 }
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
-    '/auth': {
-      id: '/auth'
-      path: '/auth'
-      fullPath: '/auth'
-      preLoaderRoute: typeof AuthRouteImport
+    '/': {
+      id: '/'
+      path: '/'
+      fullPath: '/'
+      preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_authenticated': {
@@ -302,116 +533,18 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedRouteRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/': {
-      id: '/'
-      path: '/'
-      fullPath: '/'
-      preLoaderRoute: typeof IndexRouteImport
+    '/auth': {
+      id: '/auth'
+      path: '/auth'
+      fullPath: '/auth'
+      preLoaderRoute: typeof AuthRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/_authenticated/university-links': {
-      id: '/_authenticated/university-links'
-      path: '/university-links'
-      fullPath: '/university-links'
-      preLoaderRoute: typeof AuthenticatedUniversityLinksRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
-    '/_authenticated/pyq': {
-      id: '/_authenticated/pyq'
-      path: '/pyq'
-      fullPath: '/pyq'
-      preLoaderRoute: typeof AuthenticatedPyqRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
-    '/_authenticated/projects': {
-      id: '/_authenticated/projects'
-      path: '/projects'
-      fullPath: '/projects'
-      preLoaderRoute: typeof AuthenticatedProjectsRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
-    '/_authenticated/profile': {
-      id: '/_authenticated/profile'
-      path: '/profile'
-      fullPath: '/profile'
-      preLoaderRoute: typeof AuthenticatedProfileRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
-    '/_authenticated/onboarding': {
-      id: '/_authenticated/onboarding'
-      path: '/onboarding'
-      fullPath: '/onboarding'
-      preLoaderRoute: typeof AuthenticatedOnboardingRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
-    '/_authenticated/notes': {
-      id: '/_authenticated/notes'
-      path: '/notes'
-      fullPath: '/notes'
-      preLoaderRoute: typeof AuthenticatedNotesRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
-    '/_authenticated/marketplace': {
-      id: '/_authenticated/marketplace'
-      path: '/marketplace'
-      fullPath: '/marketplace'
-      preLoaderRoute: typeof AuthenticatedMarketplaceRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
-    '/_authenticated/lost-found': {
-      id: '/_authenticated/lost-found'
-      path: '/lost-found'
-      fullPath: '/lost-found'
-      preLoaderRoute: typeof AuthenticatedLostFoundRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
-    '/_authenticated/internships': {
-      id: '/_authenticated/internships'
-      path: '/internships'
-      fullPath: '/internships'
-      preLoaderRoute: typeof AuthenticatedInternshipsRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
-    '/_authenticated/exam-routine': {
-      id: '/_authenticated/exam-routine'
-      path: '/exam-routine'
-      fullPath: '/exam-routine'
-      preLoaderRoute: typeof AuthenticatedExamRoutineRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
-    '/_authenticated/events': {
-      id: '/_authenticated/events'
-      path: '/events'
-      fullPath: '/events'
-      preLoaderRoute: typeof AuthenticatedEventsRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
-    '/_authenticated/downloads': {
-      id: '/_authenticated/downloads'
-      path: '/downloads'
-      fullPath: '/downloads'
-      preLoaderRoute: typeof AuthenticatedDownloadsRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
-    '/_authenticated/dashboard': {
-      id: '/_authenticated/dashboard'
-      path: '/dashboard'
-      fullPath: '/dashboard'
-      preLoaderRoute: typeof AuthenticatedDashboardRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
-    '/_authenticated/cgpa': {
-      id: '/_authenticated/cgpa'
-      path: '/cgpa'
-      fullPath: '/cgpa'
-      preLoaderRoute: typeof AuthenticatedCgpaRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
-    '/_authenticated/backlogs': {
-      id: '/_authenticated/backlogs'
-      path: '/backlogs'
-      fullPath: '/backlogs'
-      preLoaderRoute: typeof AuthenticatedBacklogsRouteImport
+    '/_authenticated/admin-old': {
+      id: '/_authenticated/admin-old'
+      path: '/admin-old'
+      fullPath: '/admin-old'
+      preLoaderRoute: typeof AuthenticatedAdminOldRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/attendance': {
@@ -421,11 +554,193 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAttendanceRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
-    '/_authenticated/admin': {
-      id: '/_authenticated/admin'
+    '/_authenticated/backlogs': {
+      id: '/_authenticated/backlogs'
+      path: '/backlogs'
+      fullPath: '/backlogs'
+      preLoaderRoute: typeof AuthenticatedBacklogsRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/books': {
+      id: '/_authenticated/books'
+      path: '/books'
+      fullPath: '/books'
+      preLoaderRoute: typeof AuthenticatedBooksRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/cgpa': {
+      id: '/_authenticated/cgpa'
+      path: '/cgpa'
+      fullPath: '/cgpa'
+      preLoaderRoute: typeof AuthenticatedCgpaRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/dashboard': {
+      id: '/_authenticated/dashboard'
+      path: '/dashboard'
+      fullPath: '/dashboard'
+      preLoaderRoute: typeof AuthenticatedDashboardRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/documents': {
+      id: '/_authenticated/documents'
+      path: '/documents'
+      fullPath: '/documents'
+      preLoaderRoute: typeof AuthenticatedDocumentsRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/downloads': {
+      id: '/_authenticated/downloads'
+      path: '/downloads'
+      fullPath: '/downloads'
+      preLoaderRoute: typeof AuthenticatedDownloadsRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/events': {
+      id: '/_authenticated/events'
+      path: '/events'
+      fullPath: '/events'
+      preLoaderRoute: typeof AuthenticatedEventsRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/exam-routine': {
+      id: '/_authenticated/exam-routine'
+      path: '/exam-routine'
+      fullPath: '/exam-routine'
+      preLoaderRoute: typeof AuthenticatedExamRoutineRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/internships': {
+      id: '/_authenticated/internships'
+      path: '/internships'
+      fullPath: '/internships'
+      preLoaderRoute: typeof AuthenticatedInternshipsRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/lost-found': {
+      id: '/_authenticated/lost-found'
+      path: '/lost-found'
+      fullPath: '/lost-found'
+      preLoaderRoute: typeof AuthenticatedLostFoundRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/marketplace': {
+      id: '/_authenticated/marketplace'
+      path: '/marketplace'
+      fullPath: '/marketplace'
+      preLoaderRoute: typeof AuthenticatedMarketplaceRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/notes': {
+      id: '/_authenticated/notes'
+      path: '/notes'
+      fullPath: '/notes'
+      preLoaderRoute: typeof AuthenticatedNotesRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/notice-board': {
+      id: '/_authenticated/notice-board'
+      path: '/notice-board'
+      fullPath: '/notice-board'
+      preLoaderRoute: typeof AuthenticatedNoticeBoardRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/onboarding': {
+      id: '/_authenticated/onboarding'
+      path: '/onboarding'
+      fullPath: '/onboarding'
+      preLoaderRoute: typeof AuthenticatedOnboardingRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/profile': {
+      id: '/_authenticated/profile'
+      path: '/profile'
+      fullPath: '/profile'
+      preLoaderRoute: typeof AuthenticatedProfileRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/projects': {
+      id: '/_authenticated/projects'
+      path: '/projects'
+      fullPath: '/projects'
+      preLoaderRoute: typeof AuthenticatedProjectsRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/pyq': {
+      id: '/_authenticated/pyq'
+      path: '/pyq'
+      fullPath: '/pyq'
+      preLoaderRoute: typeof AuthenticatedPyqRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/university-links': {
+      id: '/_authenticated/university-links'
+      path: '/university-links'
+      fullPath: '/university-links'
+      preLoaderRoute: typeof AuthenticatedUniversityLinksRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/clubs/': {
+      id: '/clubs/'
+      path: '/clubs'
+      fullPath: '/clubs/'
+      preLoaderRoute: typeof ClubsIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/clubs/$clubId': {
+      id: '/clubs/$clubId'
+      path: '/clubs/$clubId'
+      fullPath: '/clubs/$clubId'
+      preLoaderRoute: typeof ClubsClubIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/clubs/apply': {
+      id: '/clubs/apply'
+      path: '/clubs/apply'
+      fullPath: '/clubs/apply'
+      preLoaderRoute: typeof ClubsApplyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/clubs/my-applications': {
+      id: '/clubs/my-applications'
+      path: '/clubs/my-applications'
+      fullPath: '/clubs/my-applications'
+      preLoaderRoute: typeof ClubsMyApplicationsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/_authenticated/admin/': {
+      id: '/_authenticated/admin/'
       path: '/admin'
-      fullPath: '/admin'
-      preLoaderRoute: typeof AuthenticatedAdminRouteImport
+      fullPath: '/admin/'
+      preLoaderRoute: typeof AuthenticatedAdminIndexRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/admin/club-verification': {
+      id: '/_authenticated/admin/club-verification'
+      path: '/admin/club-verification'
+      fullPath: '/admin/club-verification'
+      preLoaderRoute: typeof AuthenticatedAdminClubVerificationRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/business-hub/': {
+      id: '/_authenticated/business-hub/'
+      path: '/business-hub'
+      fullPath: '/business-hub/'
+      preLoaderRoute: typeof AuthenticatedBusinessHubIndexRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/business-hub/$slug': {
+      id: '/_authenticated/business-hub/$slug'
+      path: '/business-hub/$slug'
+      fullPath: '/business-hub/$slug'
+      preLoaderRoute: typeof AuthenticatedBusinessHubSlugRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/business-hub/seller': {
+      id: '/_authenticated/business-hub/seller'
+      path: '/business-hub/seller'
+      fullPath: '/business-hub/seller'
+      preLoaderRoute: typeof AuthenticatedBusinessHubSellerRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/api/public/backlog-reminders': {
@@ -435,15 +750,59 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicBacklogRemindersRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/_authenticated/admin/components/colleges/CollegeSearch': {
+      id: '/_authenticated/admin/components/colleges/CollegeSearch'
+      path: '/admin/components/colleges/CollegeSearch'
+      fullPath: '/admin/components/colleges/CollegeSearch'
+      preLoaderRoute: typeof AuthenticatedAdminComponentsCollegesCollegeSearchRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/admin/components/colleges/CollegeStats': {
+      id: '/_authenticated/admin/components/colleges/CollegeStats'
+      path: '/admin/components/colleges/CollegeStats'
+      fullPath: '/admin/components/colleges/CollegeStats'
+      preLoaderRoute: typeof AuthenticatedAdminComponentsCollegesCollegeStatsRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/admin/components/colleges/DeleteCollege': {
+      id: '/_authenticated/admin/components/colleges/DeleteCollege'
+      path: '/admin/components/colleges/DeleteCollege'
+      fullPath: '/admin/components/colleges/DeleteCollege'
+      preLoaderRoute: typeof AuthenticatedAdminComponentsCollegesDeleteCollegeRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/admin/components/departments/DeleteDepartment': {
+      id: '/_authenticated/admin/components/departments/DeleteDepartment'
+      path: '/admin/components/departments/DeleteDepartment'
+      fullPath: '/admin/components/departments/DeleteDepartment'
+      preLoaderRoute: typeof AuthenticatedAdminComponentsDepartmentsDeleteDepartmentRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/admin/components/universities/LogoUploader': {
+      id: '/_authenticated/admin/components/universities/LogoUploader'
+      path: '/admin/components/universities/LogoUploader'
+      fullPath: '/admin/components/universities/LogoUploader'
+      preLoaderRoute: typeof AuthenticatedAdminComponentsUniversitiesLogoUploaderRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/admin/components/universities/Universities': {
+      id: '/_authenticated/admin/components/universities/Universities'
+      path: '/admin/components/universities/Universities'
+      fullPath: '/admin/components/universities/Universities'
+      preLoaderRoute: typeof AuthenticatedAdminComponentsUniversitiesUniversitiesRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
   }
 }
 
 interface AuthenticatedRouteRouteChildren {
-  AuthenticatedAdminRoute: typeof AuthenticatedAdminRoute
+  AuthenticatedAdminOldRoute: typeof AuthenticatedAdminOldRoute
   AuthenticatedAttendanceRoute: typeof AuthenticatedAttendanceRoute
   AuthenticatedBacklogsRoute: typeof AuthenticatedBacklogsRoute
+  AuthenticatedBooksRoute: typeof AuthenticatedBooksRoute
   AuthenticatedCgpaRoute: typeof AuthenticatedCgpaRoute
   AuthenticatedDashboardRoute: typeof AuthenticatedDashboardRoute
+  AuthenticatedDocumentsRoute: typeof AuthenticatedDocumentsRoute
   AuthenticatedDownloadsRoute: typeof AuthenticatedDownloadsRoute
   AuthenticatedEventsRoute: typeof AuthenticatedEventsRoute
   AuthenticatedExamRoutineRoute: typeof AuthenticatedExamRoutineRoute
@@ -451,19 +810,33 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedLostFoundRoute: typeof AuthenticatedLostFoundRoute
   AuthenticatedMarketplaceRoute: typeof AuthenticatedMarketplaceRoute
   AuthenticatedNotesRoute: typeof AuthenticatedNotesRoute
+  AuthenticatedNoticeBoardRoute: typeof AuthenticatedNoticeBoardRoute
   AuthenticatedOnboardingRoute: typeof AuthenticatedOnboardingRoute
   AuthenticatedProfileRoute: typeof AuthenticatedProfileRoute
   AuthenticatedProjectsRoute: typeof AuthenticatedProjectsRoute
   AuthenticatedPyqRoute: typeof AuthenticatedPyqRoute
   AuthenticatedUniversityLinksRoute: typeof AuthenticatedUniversityLinksRoute
+  AuthenticatedAdminClubVerificationRoute: typeof AuthenticatedAdminClubVerificationRoute
+  AuthenticatedBusinessHubSlugRoute: typeof AuthenticatedBusinessHubSlugRoute
+  AuthenticatedBusinessHubSellerRoute: typeof AuthenticatedBusinessHubSellerRoute
+  AuthenticatedAdminIndexRoute: typeof AuthenticatedAdminIndexRoute
+  AuthenticatedBusinessHubIndexRoute: typeof AuthenticatedBusinessHubIndexRoute
+  AuthenticatedAdminComponentsCollegesCollegeSearchRoute: typeof AuthenticatedAdminComponentsCollegesCollegeSearchRoute
+  AuthenticatedAdminComponentsCollegesCollegeStatsRoute: typeof AuthenticatedAdminComponentsCollegesCollegeStatsRoute
+  AuthenticatedAdminComponentsCollegesDeleteCollegeRoute: typeof AuthenticatedAdminComponentsCollegesDeleteCollegeRoute
+  AuthenticatedAdminComponentsDepartmentsDeleteDepartmentRoute: typeof AuthenticatedAdminComponentsDepartmentsDeleteDepartmentRoute
+  AuthenticatedAdminComponentsUniversitiesLogoUploaderRoute: typeof AuthenticatedAdminComponentsUniversitiesLogoUploaderRoute
+  AuthenticatedAdminComponentsUniversitiesUniversitiesRoute: typeof AuthenticatedAdminComponentsUniversitiesUniversitiesRoute
 }
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
-  AuthenticatedAdminRoute: AuthenticatedAdminRoute,
+  AuthenticatedAdminOldRoute: AuthenticatedAdminOldRoute,
   AuthenticatedAttendanceRoute: AuthenticatedAttendanceRoute,
   AuthenticatedBacklogsRoute: AuthenticatedBacklogsRoute,
+  AuthenticatedBooksRoute: AuthenticatedBooksRoute,
   AuthenticatedCgpaRoute: AuthenticatedCgpaRoute,
   AuthenticatedDashboardRoute: AuthenticatedDashboardRoute,
+  AuthenticatedDocumentsRoute: AuthenticatedDocumentsRoute,
   AuthenticatedDownloadsRoute: AuthenticatedDownloadsRoute,
   AuthenticatedEventsRoute: AuthenticatedEventsRoute,
   AuthenticatedExamRoutineRoute: AuthenticatedExamRoutineRoute,
@@ -471,11 +844,30 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedLostFoundRoute: AuthenticatedLostFoundRoute,
   AuthenticatedMarketplaceRoute: AuthenticatedMarketplaceRoute,
   AuthenticatedNotesRoute: AuthenticatedNotesRoute,
+  AuthenticatedNoticeBoardRoute: AuthenticatedNoticeBoardRoute,
   AuthenticatedOnboardingRoute: AuthenticatedOnboardingRoute,
   AuthenticatedProfileRoute: AuthenticatedProfileRoute,
   AuthenticatedProjectsRoute: AuthenticatedProjectsRoute,
   AuthenticatedPyqRoute: AuthenticatedPyqRoute,
   AuthenticatedUniversityLinksRoute: AuthenticatedUniversityLinksRoute,
+  AuthenticatedAdminClubVerificationRoute:
+    AuthenticatedAdminClubVerificationRoute,
+  AuthenticatedBusinessHubSlugRoute: AuthenticatedBusinessHubSlugRoute,
+  AuthenticatedBusinessHubSellerRoute: AuthenticatedBusinessHubSellerRoute,
+  AuthenticatedAdminIndexRoute: AuthenticatedAdminIndexRoute,
+  AuthenticatedBusinessHubIndexRoute: AuthenticatedBusinessHubIndexRoute,
+  AuthenticatedAdminComponentsCollegesCollegeSearchRoute:
+    AuthenticatedAdminComponentsCollegesCollegeSearchRoute,
+  AuthenticatedAdminComponentsCollegesCollegeStatsRoute:
+    AuthenticatedAdminComponentsCollegesCollegeStatsRoute,
+  AuthenticatedAdminComponentsCollegesDeleteCollegeRoute:
+    AuthenticatedAdminComponentsCollegesDeleteCollegeRoute,
+  AuthenticatedAdminComponentsDepartmentsDeleteDepartmentRoute:
+    AuthenticatedAdminComponentsDepartmentsDeleteDepartmentRoute,
+  AuthenticatedAdminComponentsUniversitiesLogoUploaderRoute:
+    AuthenticatedAdminComponentsUniversitiesLogoUploaderRoute,
+  AuthenticatedAdminComponentsUniversitiesUniversitiesRoute:
+    AuthenticatedAdminComponentsUniversitiesUniversitiesRoute,
 }
 
 const AuthenticatedRouteRouteWithChildren =
@@ -485,6 +877,10 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
   AuthRoute: AuthRoute,
+  ClubsClubIdRoute: ClubsClubIdRoute,
+  ClubsApplyRoute: ClubsApplyRoute,
+  ClubsMyApplicationsRoute: ClubsMyApplicationsRoute,
+  ClubsIndexRoute: ClubsIndexRoute,
   ApiPublicBacklogRemindersRoute: ApiPublicBacklogRemindersRoute,
 }
 export const routeTree = rootRouteImport
