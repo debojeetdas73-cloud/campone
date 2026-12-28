@@ -18,23 +18,41 @@ export function AppShell({ children, title }: { children: ReactNode; title?: str
 
   return (
     <SidebarProvider>
-      <div className="min-h-screen flex w-full bg-background">
+      {/* Page ground: soft tint in light mode so white cards stand out, plain background in dark mode.
+          min-h-dvh (not min-h-screen) so the page fits phones whose browser bar grows and shrinks. */}
+      <div className="min-h-dvh flex w-full bg-muted/40 dark:bg-background">
         <AppSidebar />
         <div className="flex-1 flex flex-col min-w-0">
-          <header className="h-14 border-b border-border/60 bg-background/90 backdrop-blur sticky top-0 z-30 flex items-center gap-3 px-4">
-            <SidebarTrigger />
-            {title && <h1 className="font-display text-base font-semibold">{title}</h1>}
+          {/* Slightly shorter bar on phones; right-side items can shrink instead of overflowing */}
+          <header className="h-14 sm:h-16 border-b border-border bg-background/80 backdrop-blur-xl supports-[backdrop-filter]:bg-background/70 sticky top-0 z-30 flex items-center gap-2 sm:gap-3 px-3 sm:px-6">
+            <SidebarTrigger className="h-10 w-10 sm:h-9 sm:w-9 shrink-0 rounded-xl text-muted-foreground hover:bg-muted hover:text-foreground" />
+            {title && (
+              <h1 className="min-w-0 font-display text-base sm:text-lg font-bold tracking-tight truncate">
+                {title}
+              </h1>
+            )}
             <div className="flex-1" />
-            <GlobalSearch />
-            <NotificationBell />
-            <Link to="/profile" className="rounded-full">
-              <Avatar className="h-8 w-8">
+            {/* min-w-0 + shrink lets the search collapse on narrow screens */}
+            <div className="min-w-0 shrink">
+              <GlobalSearch />
+            </div>
+            <div className="shrink-0">
+              <NotificationBell />
+            </div>
+            <Link
+              to="/profile"
+              aria-label="Open profile"
+              className="shrink-0 rounded-full outline-none ring-2 ring-border transition hover:ring-primary/60 focus-visible:ring-primary"
+            >
+              <Avatar className="h-9 w-9">
                 {data?.profile?.avatar_url && <AvatarImage src={data.profile.avatar_url} />}
-                <AvatarFallback className="text-xs">{initials}</AvatarFallback>
+                <AvatarFallback className="bg-gradient-to-br from-blue-600 to-sky-400 text-xs font-semibold text-white">
+                  {initials}
+                </AvatarFallback>
               </Avatar>
             </Link>
           </header>
-          <main className="flex-1 overflow-y-auto">{children}</main>
+          <main className="flex-1 min-w-0 overflow-y-auto">{children}</main>
         </div>
       </div>
     </SidebarProvider>

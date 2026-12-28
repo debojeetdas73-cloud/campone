@@ -8,23 +8,67 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { Card, CardContent } from "@/components/ui/card";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
-import { Loader2, Plus, FileText, Trash2, Download } from "lucide-react";
+import { ArrowUpDown, Building2, CheckCircle2, Download, FileText, Info, Loader2, Lock, Plus, Search, Trash2, UploadCloud } from "lucide-react";
 import { toast } from "sonner";
+import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/_authenticated/notes")({
   component: NotesPage,
 });
 
+/* Tints — each has a light and a dark variant so they follow the theme toggle. */
+const TINTS = [
+  { tile: "bg-blue-100 text-blue-700 dark:bg-blue-500/15 dark:text-blue-300", tag: "bg-blue-100 text-blue-700 dark:bg-blue-500/15 dark:text-blue-300" },
+  { tile: "bg-violet-100 text-violet-700 dark:bg-violet-500/15 dark:text-violet-300", tag: "bg-violet-100 text-violet-700 dark:bg-violet-500/15 dark:text-violet-300" },
+  { tile: "bg-emerald-100 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300", tag: "bg-emerald-100 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300" },
+  { tile: "bg-amber-100 text-amber-800 dark:bg-amber-500/15 dark:text-amber-300", tag: "bg-amber-100 text-amber-800 dark:bg-amber-500/15 dark:text-amber-300" },
+  { tile: "bg-rose-100 text-rose-700 dark:bg-rose-500/15 dark:text-rose-300", tag: "bg-rose-100 text-rose-700 dark:bg-rose-500/15 dark:text-rose-300" },
+];
+function tintFor(id: string) {
+  let h = 0;
+  for (let i = 0; i < id.length; i++) h = (h + id.charCodeAt(i)) % TINTS.length;
+  return TINTS[h];
+}
+
+/* ---- helpers for the new columns: file_size, uploader_name ---- */
+// Change this if your profile column is called something else (e.g. p.profile.full_name).
+const profileName = (pr: any): string | null => pr?.full_name ?? pr?.name ?? pr?.display_name ?? null;
+
+function initials(name?: string | null) {
+  const parts = (name ?? "").trim().split(/\s+/).filter(Boolean);
+  if (!parts.length) return "?";
+  return (parts[0][0] + (parts.length > 1 ? parts[parts.length - 1][0] : "")).toUpperCase();
+}
+
+function fmtSize(bytes?: number | null) {
+  if (!bytes) return null;
+  return bytes >= 1024 * 1024 ? `${(bytes / 1024 / 1024).toFixed(1)} MB` : `${Math.max(1, Math.round(bytes / 1024))} KB`;
+}
+
+function timeAgo(iso?: string | null) {
+  if (!iso) return null;
+  const s = Math.max(0, (Date.now() - new Date(iso).getTime()) / 1000);
+  if (s < 3600) return `${Math.max(1, Math.floor(s / 60))} min ago`;
+  if (s < 86400) return `${Math.floor(s / 3600)} hr ago`;
+  const d = Math.floor(s / 86400);
+  if (d < 7) return `${d} day${d === 1 ? "" : "s"} ago`;
+  if (d < 30) return `${Math.floor(d / 7)} wk ago`;
+  if (d < 365) return `${Math.floor(d / 30)} mo ago`;
+  return `${Math.floor(d / 365)} yr ago`;
+}
+
 function NotesPage() {
   const { data: p } = useProfile();
   const qc = useQueryClient();
+  const myName = profileName(p?.profile);
   const [open, setOpen] = useState(false);
   const [deptId, setDeptId] = useState<string | undefined>(undefined);
   const [semId, setSemId] = useState<string | undefined>(undefined);
   const [search, setSearch] = useState("");
+  const [mine, setMine] = useState(false); // false = All notes, true = My uploads
+  const [sort, setSort] = useState<"recent" | "oldest" | "title">("recent");
 
   const currentDept = deptId ?? p?.profile?.department_id ?? undefined;
   const deptsQ = useQuery({
@@ -67,7 +111,7 @@ function NotesPage() {
       let q = supabase
         .from("notes")
         .select(
-          "id, title, description, subject_id, uploader_id, pdf_url, created_at, department_id, semester_id"
+          "id, title, description, subject_id, uploader_id, pdf_url, created_at, department_id, semester_id, file_size, uploader_name"
         )
         .eq("department_id", currentDept!);
 
@@ -109,7 +153,19 @@ function NotesPage() {
   });
 
   const subjectById = new Map(subjectsQ.data?.map((s) => [s.id, s]) ?? []);
-  const filtered = notesQ.data?.filter((n) => n.title.toLowerCase().includes(search.toLowerCase())) ?? [];
+  const semById = new Map(semsQ.data?.map((s) => [s.id, s]) ?? []);
+  const deptName = deptsQ.data?.find((d) => d.id === currentDept)?.name;
+  const filtered = (notesQ.data ?? [])
+    .filter((n) => n.title.toLowerCase().includes(search.toLowerCase()))
+    .filter((n) => !mine || n.uploader_id === p?.profile?.user_id)
+    .sort((a, b) => {
+      switch (sort) {
+        case "oldest": return new Date(a.created_at ?? 0).getTime() - new Date(b.created_at ?? 0).getTime();
+        case "title": return a.title.localeCompare(b.title);
+        default: return new Date(b.created_at ?? 0).getTime() - new Date(a.created_at ?? 0).getTime();
+      }
+    });
+
   async function handleDownload(note: any) {
     if (!p?.profile || !note.pdf_url) return;
 
@@ -141,81 +197,207 @@ function NotesPage() {
   }
   return (
     <AppShell title="Notes">
-      <div className="p-6 md:p-8 max-w-6xl mx-auto space-y-6">
-        <div className="flex flex-wrap items-center justify-between gap-3">
+      <div className="p-4 sm:p-6 md:p-8 max-w-6xl mx-auto space-y-6">
+        {/* Header */}
+        <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
-            <h1 className="font-display text-2xl font-semibold">Notes</h1>
-            <p className="text-sm text-muted-foreground">View any department in   {p?.college?.name ?? p?.university?.name}. Only your uploads can be edited.</p>
+            <h1 className="font-display text-2xl sm:text-3xl font-bold tracking-tight">Notes</h1>
+            <p className="text-sm text-muted-foreground mt-1.5">View any department in {p?.college?.name ?? p?.university?.name}. Only your uploads can be edited.</p>
           </div>
           <Dialog open={open} onOpenChange={setOpen}>
-            <DialogTrigger asChild><Button><Plus className="h-4 w-4 mr-1" /> Upload</Button></DialogTrigger>
-            <DialogContent>
-              <DialogHeader><DialogTitle className="font-display">Upload note</DialogTitle></DialogHeader>
+            <DialogTrigger asChild>
+              <Button size="lg" className="rounded-xl font-semibold shadow-sm"><Plus className="h-4 w-4 mr-1.5" /> Upload notes</Button>
+            </DialogTrigger>
+            <DialogContent className="sm:max-w-lg rounded-2xl max-h-[92vh] overflow-y-auto">
+              <DialogHeader>
+                <DialogTitle className="font-display text-xl font-bold">Upload notes</DialogTitle>
+                <p className="text-sm text-muted-foreground">Share your notes with students in your semester.</p>
+              </DialogHeader>
               <UploadNoteForm onDone={() => { setOpen(false); qc.invalidateQueries({ queryKey: ["notes"] }); }} />
             </DialogContent>
           </Dialog>
         </div>
 
-        <div className="flex flex-wrap gap-2">
-          <Select value={currentDept} onValueChange={(v) => { setDeptId(v); setSemId(undefined); }}>
-            <SelectTrigger className="w-56"><SelectValue placeholder="Department" /></SelectTrigger>
-            <SelectContent>{deptsQ.data?.map((d) => <SelectItem key={d.id} value={d.id}>{d.name}</SelectItem>)}</SelectContent>
-          </Select>
-          <Select value={semId} onValueChange={setSemId}>
-            <SelectTrigger className="w-40"><SelectValue placeholder="Semester" /></SelectTrigger>
-            <SelectContent>
-              {semsQ.data?.map((s) => <SelectItem key={s.id} value={s.id}>Semester {s.number}</SelectItem>)}
-            </SelectContent>
-          </Select>
-          {semId && <Button variant="ghost" size="sm" onClick={() => setSemId(undefined)}>Clear semester</Button>}
-          <div className="flex-1" />
-          <Input placeholder="Search notes…" value={search} onChange={(e) => setSearch(e.target.value)} className="w-64" />
+        {/* Filters */}
+        <div className="rounded-2xl border bg-card p-3 sm:p-4 shadow-sm space-y-3">
+          {/* Row 1: All notes / My uploads, search, sort */}
+          <div className="flex flex-col lg:flex-row lg:items-center gap-3">
+            <div className="flex w-full lg:w-auto rounded-xl bg-muted p-1" role="group" aria-label="Show">
+              {([false, true] as const).map((isMine) => (
+                <button
+                  key={String(isMine)}
+                  type="button"
+                  onClick={() => setMine(isMine)}
+                  className={cn(
+                    "flex-1 lg:flex-none h-9 px-4 rounded-lg text-sm font-semibold transition",
+                    mine === isMine ? "bg-card text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground"
+                  )}
+                >
+                  {isMine ? "My uploads" : "All notes"}
+                </button>
+              ))}
+            </div>
+            <div className="flex-1" />
+            <div className="relative lg:w-72">
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+              <Input placeholder="Search notes…" value={search} onChange={(e) => setSearch(e.target.value)} className="h-11 rounded-xl pl-9" />
+            </div>
+            <Select value={sort} onValueChange={(v) => setSort(v as typeof sort)}>
+              <SelectTrigger className="h-11 rounded-xl lg:w-52 font-medium" aria-label="Sort notes">
+                <ArrowUpDown className="h-4 w-4 mr-2 text-muted-foreground shrink-0" />
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="recent">Recently uploaded</SelectItem>
+                <SelectItem value="oldest">Oldest first</SelectItem>
+                <SelectItem value="title">Title A–Z</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+
+          <div className="h-px bg-border" />
+
+          {/* Row 2: department + semester pills (same deptId / semId state) */}
+          <div className="flex flex-col lg:flex-row lg:items-center gap-3">
+            <Select value={currentDept} onValueChange={(v) => { setDeptId(v); setSemId(undefined); }}>
+              <SelectTrigger className="h-11 rounded-xl lg:w-72 font-medium shrink-0">
+                <Building2 className="h-4 w-4 mr-2 text-muted-foreground shrink-0" />
+                <SelectValue placeholder="Department" />
+              </SelectTrigger>
+              <SelectContent>{deptsQ.data?.map((d) => <SelectItem key={d.id} value={d.id}>{d.name}</SelectItem>)}</SelectContent>
+            </Select>
+            <div className="flex min-w-0 flex-1 gap-2 overflow-x-auto pb-1 -mx-1 px-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+              <Pill active={!semId} onClick={() => setSemId(undefined)}>All</Pill>
+              {semsQ.data?.map((s) => (
+                <Pill key={s.id} active={semId === s.id} onClick={() => setSemId(s.id)}>Sem {s.number}</Pill>
+              ))}
+            </div>
+          </div>
         </div>
 
+        {/* Results */}
         {notesQ.isLoading ? (
-          <div className="flex items-center gap-2 text-muted-foreground"><Loader2 className="h-4 w-4 animate-spin" />Loading…</div>
+          <div className="grid gap-5 md:grid-cols-2">
+            {[0, 1, 2, 3].map((i) => <div key={i} className="h-48 rounded-2xl border bg-card animate-pulse" />)}
+          </div>
         ) : filtered.length === 0 ? (
-          <Card><CardContent className="p-10 text-center text-muted-foreground">No notes here yet.</CardContent></Card>
+          <div className="rounded-3xl border-2 border-dashed bg-card px-6 py-14 sm:py-16 flex flex-col items-center text-center gap-3">
+            <div className="relative h-28 w-40 mb-2" aria-hidden>
+              <div className="absolute bottom-0 left-1/2 h-24 w-20 -ml-10 -translate-x-9 -rotate-12 rounded-xl border bg-blue-100 dark:bg-blue-500/15" />
+              <div className="absolute bottom-0 left-1/2 h-24 w-20 -ml-10 translate-x-9 rotate-12 rounded-xl border bg-emerald-100 dark:bg-emerald-500/15" />
+              <div className="absolute bottom-0 left-1/2 h-24 w-20 -ml-10 rounded-xl border bg-card shadow-sm p-3 space-y-2">
+                <div className="h-2 w-3/5 rounded bg-primary" />
+                <div className="h-1.5 rounded bg-muted" /><div className="h-1.5 rounded bg-muted" /><div className="h-1.5 w-4/5 rounded bg-muted" />
+              </div>
+            </div>
+            <h2 className="font-display text-xl font-bold">
+              {search ? "No notes match your search" : mine ? "You haven't uploaded any notes here" : "No notes here yet"}
+            </h2>
+            <p className="text-sm text-muted-foreground max-w-sm">
+              {search
+                ? "Try a different title or clear the search."
+                : mine
+                  ? "Notes you upload will show up here, and you can delete them anytime."
+                  : "Be the first to share some. Good notes can save your whole department hours of searching."}
+            </p>
+            <div className="flex flex-wrap justify-center gap-2 mt-2">
+              <Button className="rounded-xl font-semibold" onClick={() => setOpen(true)}><Plus className="h-4 w-4 mr-1.5" />Upload the first notes</Button>
+              {(semId || search || mine) && (
+                <Button variant="outline" className="rounded-xl" onClick={() => { setSemId(undefined); setSearch(""); setMine(false); }}>Clear filters</Button>
+              )}
+            </div>
+          </div>
         ) : (
-          <div className="grid gap-3 md:grid-cols-2 lg:grid-cols-3">
-            {filtered.map((n) => {
-              const isMine = n.uploader_id === p?.profile?.user_id;
-              return (
-                <Card key={n.id}>
-                  <CardContent className="p-4 flex items-start gap-3">
-                    <div className="h-9 w-9 rounded-lg bg-blue-500/10 text-blue-600 flex items-center justify-center shrink-0">
-                      <FileText className="h-4 w-4" />
-                    </div>
-                    <div className="min-w-0 flex-1">
-                      <div className="font-display font-semibold line-clamp-1">{n.title}</div>
-                      <div className="text-xs text-muted-foreground mt-0.5">{subjectById.get(n.subject_id)?.name ?? "Subject"}</div>
-                      {n.description && <p className="text-xs text-muted-foreground mt-2 line-clamp-2">{n.description}</p>}
-                      <div className="mt-3 flex items-center gap-2">
-                        {n.pdf_url && (
-                          <Button
-                            size="sm"
-                            variant="outline"
-                            onClick={() => handleDownload(n)}
-                          >
-                            <Download className="h-3.5 w-3.5 mr-1" />
-                            Download
-                          </Button>
-                        )}
-                        {isMine && (
-                          <Button size="sm" variant="ghost" onClick={() => del.mutate(n.id)} className="text-destructive">
-                            <Trash2 className="h-3.5 w-3.5" />
-                          </Button>
-                        )}
+          <>
+            <p className="text-sm text-muted-foreground">
+              Showing <span className="font-semibold text-foreground">{filtered.length} note{filtered.length === 1 ? "" : "s"}</span>
+              {deptName ? <> · {deptName}</> : null}
+              {mine ? <> · uploaded by you</> : null}
+            </p>
+            <div className="grid gap-5 md:grid-cols-2">
+              {filtered.map((n) => {
+                const isMine = n.uploader_id === p?.profile?.user_id;
+                const t = tintFor(n.subject_id);
+                const sem = semById.get(n.semester_id);
+                const size = fmtSize(n.file_size);
+                const who = isMine ? myName : n.uploader_name;
+                return (
+                  <article key={n.id} className="rounded-2xl border bg-card p-5 shadow-sm flex flex-col gap-4 transition hover:shadow-md hover:-translate-y-0.5">
+                    <div className="flex items-start gap-4">
+                      <div className={cn("h-16 w-[52px] shrink-0 rounded-xl flex flex-col items-center justify-center gap-1", t.tile)}>
+                        <FileText className="h-5 w-5" />
+                        <span className="text-[9.5px] font-extrabold tracking-wider">PDF</span>
+                      </div>
+                      <div className="min-w-0 flex-1 space-y-1.5">
+                        <h3 className="font-display font-bold text-base leading-snug line-clamp-1">{n.title}</h3>
+                        {n.description && <p className="text-sm text-muted-foreground leading-relaxed line-clamp-2">{n.description}</p>}
+                        <div className="flex flex-wrap gap-2 pt-1">
+                          <span className={cn("rounded-lg px-2.5 py-1 text-xs font-bold", t.tag)}>{subjectById.get(n.subject_id)?.name ?? "Subject"}</span>
+                          {sem && <span className="rounded-lg bg-muted px-2.5 py-1 text-xs font-semibold text-muted-foreground">Sem {sem.number}</span>}
+                          {size && <span className="rounded-lg bg-muted px-2.5 py-1 text-xs font-semibold text-muted-foreground">{size}</span>}
+                        </div>
                       </div>
                     </div>
-                  </CardContent>
-                </Card>
-              );
-            })}
-          </div>
+
+                    <div className="flex items-center gap-3 border-t pt-4">
+                      <div className="flex min-w-0 flex-1 items-center gap-2.5 text-xs text-muted-foreground">
+                        <span className="h-7 w-7 shrink-0 rounded-full bg-primary/10 text-primary grid place-items-center text-[11px] font-bold">{initials(who)}</span>
+                        <span className="truncate">
+                          <b className="text-foreground font-semibold">{isMine ? "You" : n.uploader_name || "Student"}</b>
+                          {timeAgo(n.created_at) ? <> · {timeAgo(n.created_at)}</> : null}
+                        </span>
+                        {isMine && <span className="ml-auto shrink-0 rounded-full bg-primary/10 text-primary px-2.5 py-0.5 text-[11px] font-bold whitespace-nowrap">Your upload</span>}
+                      </div>
+                      {n.pdf_url && (
+                        <Button variant="secondary" className="h-10 rounded-xl font-semibold" onClick={() => handleDownload(n)}>
+                          <Download className="h-4 w-4 mr-1.5" />Download
+                        </Button>
+                      )}
+                      {isMine && (
+                        <Button
+                          variant="outline"
+                          size="icon"
+                          aria-label="Delete these notes"
+                          disabled={del.isPending}
+                          onClick={() => del.mutate(n.id)}
+                          className="h-10 w-10 rounded-xl text-destructive hover:bg-destructive/10 hover:text-destructive"
+                        >
+                          <Trash2 className="h-4 w-4" />
+                        </Button>
+                      )}
+                    </div>
+                  </article>
+                );
+              })}
+            </div>
+          </>
         )}
       </div>
     </AppShell>
+  );
+}
+
+function Pill({ active, onClick, children }: { active: boolean; onClick: () => void; children: React.ReactNode }) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      className={cn(
+        "h-10 shrink-0 rounded-full border px-4 text-sm font-semibold transition",
+        active ? "bg-primary text-primary-foreground border-primary" : "bg-card text-muted-foreground hover:text-foreground hover:bg-muted"
+      )}
+    >
+      {children}
+    </button>
+  );
+}
+
+function StepTitle({ n, children }: { n: number; children: React.ReactNode }) {
+  return (
+    <div className="flex items-center gap-2.5 mb-3 text-sm font-bold">
+      <span className="h-6 w-6 rounded-full bg-primary text-primary-foreground grid place-items-center text-xs">{n}</span>
+      {children}
+    </div>
   );
 }
 
@@ -226,12 +408,35 @@ function UploadNoteForm({ onDone }: { onDone: () => void }) {
   const [subjectId, setSubjectId] = useState<string | null>(null);
   const [file, setFile] = useState<File | null>(null);
   const [busy, setBusy] = useState(false);
+  const [dragging, setDragging] = useState(false);
+  const [titleFromFile, setTitleFromFile] = useState(false);
 
   const subjectsQ = useQuery({
     queryKey: ["my-subjects", p?.profile?.semester_id],
     enabled: !!p?.profile?.semester_id,
     queryFn: async () => (await supabase.from("subjects").select("id, name").eq("semester_id", p!.profile!.semester_id!).order("name")).data ?? [],
   });
+
+  // Read-only department / semester (the upload always goes to the user's own)
+  const myDeptQ = useQuery({
+    queryKey: ["my-dept", p?.profile?.department_id],
+    enabled: !!p?.profile?.department_id,
+    queryFn: async () => (await supabase.from("departments").select("name").eq("id", p!.profile!.department_id!).maybeSingle()).data,
+  });
+  const mySemQ = useQuery({
+    queryKey: ["my-sem", p?.profile?.semester_id],
+    enabled: !!p?.profile?.semester_id,
+    queryFn: async () => (await supabase.from("semesters").select("number").eq("id", p!.profile!.semester_id!).maybeSingle()).data,
+  });
+
+  function pickFile(f: File | null) {
+    setFile(f);
+    // Fill the title from the file name, but never overwrite what the user typed.
+    if (f && !title.trim()) {
+      setTitle(f.name.replace(/\.pdf$/i, "").replace(/[_-]+/g, " ").trim());
+      setTitleFromFile(true);
+    }
+  }
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
@@ -262,6 +467,8 @@ function UploadNoteForm({ onDone }: { onDone: () => void }) {
         description,
         pdf_url: pdfUrl,
         is_free: true,
+        file_size: file?.size ?? null,
+        uploader_name: profileName(p.profile),
       });
       if (error) throw error;
       toast.success("Uploaded");
@@ -269,20 +476,94 @@ function UploadNoteForm({ onDone }: { onDone: () => void }) {
     } catch (err) { toast.error((err as Error).message); } finally { setBusy(false); }
   }
 
+  const sizeLabel = fmtSize(file?.size) ?? "";
+
   return (
-    <form onSubmit={submit} className="space-y-3">
-      <div><Label>Title</Label><Input value={title} onChange={(e) => setTitle(e.target.value)} required /></div>
-      <div><Label>Description</Label><Textarea rows={2} value={description} onChange={(e) => setDescription(e.target.value)} /></div>
-      <div>
-        <Label>Subject (your semester)</Label>
-        <Select value={subjectId ?? undefined} onValueChange={setSubjectId}>
-          <SelectTrigger><SelectValue placeholder="Choose subject" /></SelectTrigger>
-          <SelectContent>{subjectsQ.data?.map((s) => <SelectItem key={s.id} value={s.id}>{s.name}</SelectItem>)}</SelectContent>
-        </Select>
+    <form onSubmit={submit} className="space-y-6">
+      {/* Step 1 */}
+      <section>
+        <StepTitle n={1}>Add the PDF</StepTitle>
+        {file ? (
+          <div className="flex items-center gap-3 rounded-2xl border border-emerald-500/60 bg-emerald-50 dark:bg-emerald-500/10 p-3.5">
+            <div className="h-11 w-11 rounded-xl bg-card text-emerald-600 dark:text-emerald-400 grid place-items-center shrink-0"><FileText className="h-5 w-5" /></div>
+            <div className="min-w-0 flex-1">
+              <div className="text-sm font-bold truncate">{file.name}</div>
+              <div className="text-xs text-muted-foreground flex items-center gap-1 mt-0.5"><CheckCircle2 className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" />{sizeLabel} · ready to upload</div>
+            </div>
+            <Button type="button" variant="outline" className="rounded-xl h-10" onClick={() => { setFile(null); setTitleFromFile(false); }}>Replace</Button>
+          </div>
+        ) : (
+          <label
+            onDragOver={(e) => { e.preventDefault(); setDragging(true); }}
+            onDragLeave={() => setDragging(false)}
+            onDrop={(e) => {
+              e.preventDefault();
+              setDragging(false);
+              const f = e.dataTransfer.files?.[0];
+              if (f && f.type === "application/pdf") pickFile(f);
+              else toast.error("Please choose a PDF file");
+            }}
+            className={cn(
+              "flex flex-col items-center gap-1.5 rounded-2xl border-2 border-dashed bg-muted/40 px-4 py-8 text-center cursor-pointer transition hover:bg-muted/70",
+              dragging && "border-primary bg-primary/5"
+            )}
+          >
+            <div className="h-12 w-12 rounded-full bg-primary/10 text-primary grid place-items-center mb-1"><UploadCloud className="h-6 w-6" /></div>
+            <div className="text-sm font-bold">Drag your PDF here or <span className="text-primary underline underline-offset-4">browse</span></div>
+            <div className="text-xs text-muted-foreground">PDF only</div>
+            <input type="file" accept="application/pdf" className="sr-only" onChange={(e) => pickFile(e.target.files?.[0] ?? null)} />
+          </label>
+        )}
+      </section>
+
+      {/* Step 2 */}
+      <section>
+        <StepTitle n={2}>Describe your notes</StepTitle>
+        <div className="space-y-4">
+          <div className="space-y-1.5">
+            <div className="flex items-center justify-between">
+              <Label className="text-muted-foreground">Title</Label>
+              {titleFromFile && title && (
+                <span className="inline-flex items-center gap-1 text-xs font-bold text-emerald-600 dark:text-emerald-400"><CheckCircle2 className="h-3.5 w-3.5" />Filled from file name</span>
+              )}
+            </div>
+            <Input value={title} onChange={(e) => { setTitle(e.target.value); setTitleFromFile(false); }} required className="h-11 rounded-xl" />
+          </div>
+
+          <div className="space-y-1.5">
+            <div className="flex items-center justify-between">
+              <Label className="text-muted-foreground">Description <span className="font-normal">(optional)</span></Label>
+              <span className="text-xs font-semibold text-muted-foreground">{description.length} / 200</span>
+            </div>
+            <Textarea rows={3} maxLength={200} value={description} onChange={(e) => setDescription(e.target.value)} className="rounded-xl resize-none" placeholder="What do these notes cover?" />
+          </div>
+
+          <div className="grid gap-3 sm:grid-cols-2">
+            <div className="space-y-1.5">
+              <Label className="text-muted-foreground">Subject <span className="font-normal">(your semester)</span></Label>
+              <Select value={subjectId ?? undefined} onValueChange={setSubjectId}>
+                <SelectTrigger className="h-11 rounded-xl"><SelectValue placeholder="Choose subject" /></SelectTrigger>
+                <SelectContent>{subjectsQ.data?.map((s) => <SelectItem key={s.id} value={s.id}>{s.name}</SelectItem>)}</SelectContent>
+              </Select>
+            </div>
+            <div className="space-y-1.5">
+              <Label className="text-muted-foreground">Shared with</Label>
+              <div className="h-11 rounded-xl border bg-muted/60 px-3 flex items-center gap-2 text-sm font-medium text-muted-foreground">
+                <Lock className="h-4 w-4 shrink-0" />
+                <span className="truncate">{myDeptQ.data?.name ?? "—"}{mySemQ.data ? ` · Sem ${mySemQ.data.number}` : ""}</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <div className="flex gap-2.5 rounded-xl bg-muted/60 p-3 text-xs leading-relaxed text-muted-foreground">
+        <Info className="h-4 w-4 shrink-0 mt-0.5 text-primary" />
+        <span>Your name is shown on these notes. Only you can delete them later.</span>
       </div>
-      <div><Label>PDF</Label><Input type="file" accept="application/pdf" onChange={(e) => setFile(e.target.files?.[0] ?? null)} /></div>
-      <Button type="submit" disabled={busy} className="w-full">
-        {busy && <Loader2 className="h-4 w-4 mr-2 animate-spin" />}Upload
+
+      <Button type="submit" disabled={busy} className="w-full h-12 rounded-xl text-base font-semibold">
+        {busy ? <Loader2 className="h-4 w-4 mr-2 animate-spin" /> : <UploadCloud className="h-4 w-4 mr-2" />}Upload
       </Button>
     </form>
   );

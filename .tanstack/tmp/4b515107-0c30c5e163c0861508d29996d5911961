@@ -22,7 +22,7 @@ const ROLE_INFO: Record<string, { title: string; perms: string[]; color: string 
   student: { title: "Student", color: "bg-slate-500/10 text-slate-600 border-slate-500/40", perms: ["Default — view content & manage own uploads"] },
 };
 
-export const Route = createFileRoute("/_authenticated/admin")({
+export const Route = createFileRoute("/_authenticated/admin-old")({
   head: () => ({ meta: [{ title: "Admin — CampOne" }, { name: "description", content: "Admin control panel." }] }),
   component: AdminPage,
 });
@@ -41,7 +41,7 @@ function AdminPage() {
           <TabsList>
             <TabsTrigger value="metadata">Metadata</TabsTrigger>
             <TabsTrigger value="roles">Roles</TabsTrigger>
-            <TabsTrigger value="links">Uni Links</TabsTrigger>
+            <TabsTrigger value="links">Institution Links</TabsTrigger>
             <TabsTrigger value="moderation">Moderation</TabsTrigger>
           </TabsList>
           <TabsContent value="metadata" className="space-y-4 mt-4">
@@ -129,6 +129,15 @@ function CollegesSection() {
   const qc = useQueryClient();
   const [scope, setScope] = useState<string | null>(null); // "independent" or university_id
   const [name, setName] = useState(""); const [slug, setSlug] = useState(""); const [code, setCode] = useState("");
+  const [collegeType, setCollegeType] = useState<
+    "affiliated" | "autonomous" | "independent"
+  >("affiliated");
+
+  const [shortName, setShortName] = useState("");
+  const [website, setWebsite] = useState("");
+  const [city, setCity] = useState("");
+  const [stateName, setStateName] = useState("");
+  const [description, setDescription] = useState("");
   const [editing, setEditing] = useState<{ id: string; name: string; slug: string; code: string | null; university_id: string | null } | null>(null);
   const uniQ = useUniversities();
 
@@ -143,12 +152,45 @@ function CollegesSection() {
   const add = useMutation({
     mutationFn: async () => {
       const s = slug || name.toLowerCase().replace(/\s+/g, "-");
-      const payload = scope === "independent"
-        ? { name, slug: s, code: code || null, is_independent: true, university_id: null }
-        : { name, slug: s, code: code || null, is_independent: false, university_id: scope };
+      const payload = {
+        name,
+        slug: s,
+        code: code || null,
+
+        college_type: collegeType,
+
+        university_id:
+          collegeType === "affiliated"
+            ? scope
+            : null,
+
+        website: website || null,
+        city: city || null,
+        state: stateName || null,
+        description: description || null,
+
+        logo_url: null,
+      };
       const { error } = await supabase.from("colleges").insert(payload); if (error) throw error;
     },
-    onSuccess: () => { setName(""); setSlug(""); setCode(""); toast.success("Added"); qc.invalidateQueries({ queryKey: ["admin-colleges"] }); },
+    onSuccess: () => {
+      setName("");
+      setSlug("");
+      setCode("");
+
+      setWebsite("");
+      setCity("");
+      setStateName("");
+      setDescription("");
+
+      setCollegeType("affiliated");
+
+      toast.success("College added");
+
+      qc.invalidateQueries({
+        queryKey: ["admin-colleges"],
+      });
+    },
     onError: (e) => toast.error((e as Error).message),
   });
   const upd = useMutation({
@@ -169,8 +211,51 @@ function CollegesSection() {
     <Card>
       <CardHeader><CardTitle className="font-display text-base">Colleges</CardTitle></CardHeader>
       <CardContent className="space-y-3">
-        <div><Label>Add college under</Label>
-          <SearchableSelect options={scopeOpts} value={scope} onChange={setScope} placeholder="Choose university or Independent" searchPlaceholder="Search universities…" />
+        <div className="grid md:grid-cols-2 gap-2">
+
+          <div>
+            <Label>College Type</Label>
+
+            <SearchableSelect
+              value={collegeType}
+              onChange={(v) =>
+                setCollegeType(
+                  v as "affiliated" | "autonomous" | "independent"
+                )
+              }
+              options={[
+                {
+                  value: "affiliated",
+                  label: "Affiliated College",
+                },
+                {
+                  value: "autonomous",
+                  label: "Autonomous College",
+                },
+                {
+                  value: "independent",
+                  label: "Independent Institution",
+                },
+              ]}
+            />
+          </div>
+
+          {collegeType === "affiliated" && (
+            <div>
+              <Label>Parent University</Label>
+
+              <SearchableSelect
+                options={(uniQ.data ?? []).map((u) => ({
+                  value: u.id,
+                  label: u.name,
+                }))}
+                value={scope}
+                onChange={setScope}
+                placeholder="Choose university"
+              />
+            </div>
+          )}
+
         </div>
         {scope && (
           <>
@@ -646,18 +731,69 @@ function RolesSection() {
 function UniversityLinksSection() {
   const qc = useQueryClient();
   const [uni, setUni] = useState<string | null>(null);
+  const [institutionType, setInstitutionType] =useState<"university" | "college">("university");
+  const [collegeId, setCollegeId] = useState<string | null>(null);
   const [form, setForm] = useState({ title: "", url: "", category: "resources", description: "" });
   const [editing, setEditing] = useState<{ id: string; title: string; url: string; category: string; description: string | null } | null>(null);
   const uniQ = useUniversities();
+  const collegeQ = useQuery({
+    queryKey: ["admin-colleges", uni],
+    enabled: !!uni,
+    queryFn: async () =>
+      (
+        await supabase
+          .from("colleges")
+          .select("id,name")
+          .eq("university_id", uni!)
+          .order("name")
+      ).data ?? [],
+  });
   const q = useQuery({
-    queryKey: ["admin-links", uni], enabled: !!uni,
-    queryFn: async () => (await supabase.from("university_links").select("*").eq("university_id", uni!).order("category")).data ?? [],
+    queryKey: ["admin-links", institutionType, uni, collegeId],
+
+    enabled:
+      institutionType === "university"
+        ? !!uni
+        : !!collegeId,
+
+    queryFn: async () => {
+      let query = supabase
+        .from("university_links")
+        .select("*");
+
+      if (institutionType === "college") {
+        query = query.eq("college_id", collegeId!);
+      } else {
+        query = query.eq("university_id", uni!);
+      }
+
+      const { data, error } = await query.order("category");
+
+      if (error) throw error;
+
+      return data ?? [];
+    },
   });
   const add = useMutation({
     mutationFn: async () => {
-      const { error } = await supabase.from("university_links").insert({
-        university_id: uni!, title: form.title, url: form.url, category: form.category, description: form.description || null,
-      });
+      const { error } = await supabase
+        .from("university_links")
+        .insert({
+          university_id:
+            institutionType === "university"
+              ? uni
+              : null,
+
+          college_id:
+            institutionType === "college"
+              ? collegeId
+              : null,
+
+          title: form.title,
+          url: form.url,
+          category: form.category,
+          description: form.description || null,
+        });
       if (error) throw error;
     },
     onSuccess: () => { setForm({ title: "", url: "", category: "resources", description: "" }); toast.success("Link added"); qc.invalidateQueries({ queryKey: ["admin-links"] }); },
@@ -675,9 +811,63 @@ function UniversityLinksSection() {
 
   return (
     <Card>
-      <CardHeader><CardTitle className="font-display text-base flex items-center gap-2"><LinkIcon className="h-4 w-4 text-primary" />University links</CardTitle></CardHeader>
+      <CardHeader><CardTitle className="font-display text-base flex items-center gap-2"><LinkIcon className="h-4 w-4 text-primary" />  Institution Links</CardTitle></CardHeader>
       <CardContent className="space-y-3">
-        <SearchableSelect options={(uniQ.data ?? []).map((u) => ({ value: u.id, label: u.name }))} value={uni} onChange={setUni} placeholder="Choose university" />
+        <div className="grid md:grid-cols-3 gap-2">
+
+          <div>
+            <Label>Institution Type</Label>
+            <SearchableSelect
+              value={institutionType}
+              onChange={(v) => {
+                setInstitutionType(v as "university" | "college");
+                setCollegeId(null);
+              }}
+              options={[
+                {
+                  value: "university",
+                  label: "University",
+                },
+                {
+                  value: "college",
+                  label: "College",
+                },
+              ]}
+            />
+          </div>
+
+          <div>
+            <Label>University</Label>
+            <SearchableSelect
+              options={(uniQ.data ?? []).map((u) => ({
+                value: u.id,
+                label: u.name,
+              }))}
+              value={uni}
+              onChange={(v) => {
+                setUni(v);
+                setCollegeId(null);
+              }}
+              placeholder="Choose university"
+            />
+          </div>
+
+          {institutionType === "college" && (
+            <div>
+              <Label>College</Label>
+              <SearchableSelect
+                options={(collegeQ.data ?? []).map((c) => ({
+                  value: c.id,
+                  label: c.name,
+                }))}
+                value={collegeId}
+                onChange={setCollegeId}
+                placeholder="Choose college"
+              />
+            </div>
+          )}
+
+        </div>
         {uni && (
           <>
             <div className="grid grid-cols-2 gap-2">

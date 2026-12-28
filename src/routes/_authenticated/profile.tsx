@@ -1,8 +1,9 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import { AppShell } from "@/components/app-shell";
 import { useProfile } from "@/hooks/use-profile";
 import { supabase } from "@/integrations/supabase/client";
+import { businessDb } from "@/lib/business-hub";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -11,7 +12,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { toast } from "sonner";
-import { Camera, Loader2, Moon, Sun, MapPin } from "lucide-react";
+import { Camera, Loader2, Moon, Sun, MapPin, ClipboardList, ArrowRight, Store } from "lucide-react";
 
 export const Route = createFileRoute("/_authenticated/profile")({
   component: ProfilePage,
@@ -48,6 +49,39 @@ function ProfilePage() {
     queryKey: ["profile-semesters", data?.profile?.department_id],
     enabled: !!data?.profile?.department_id,
     queryFn: async () => (await supabase.from("semesters").select("id, number").eq("department_id", data!.profile!.department_id!).order("number")).data ?? [],
+  });
+
+  const clubApplicationsQuery = useQuery({
+    queryKey: ["profile-club-applications", data?.profile?.user_id],
+    enabled: !!data?.profile?.user_id,
+    queryFn: async () => {
+      const userId = data?.profile?.user_id;
+      if (!userId) return { applications: [], count: 0 };
+      const { count, data: applications, error } = await supabase
+        .from("club_verification_submissions")
+        .select("id, status, updated_at", { count: "exact" })
+        .eq("applicant_id", userId)
+        .order("updated_at", { ascending: false })
+        .limit(5);
+      if (error) throw error;
+      return { applications: applications ?? [], count: count ?? applications?.length ?? 0 };
+    },
+  });
+
+  const myBusinessQuery = useQuery({
+    queryKey: ["profile-business", data?.profile?.user_id],
+    enabled: !!data?.profile?.user_id,
+    queryFn: async () => {
+      const userId = data?.profile?.user_id;
+      if (!userId) return null;
+      const { data: business, error } = await businessDb
+        .from("businesses")
+        .select("id,name,status")
+        .eq("owner_id", userId)
+        .maybeSingle();
+      if (error) throw error;
+      return business as { id: string; name: string; status: string } | null;
+    },
   });
 
   function toggleTheme() {
@@ -95,10 +129,10 @@ function ProfilePage() {
 
   return (
     <AppShell title="Profile">
-      <div className="p-6 md:p-10 max-w-5xl mx-auto">
+      <div className="mx-auto max-w-5xl p-4 sm:p-6 md:p-10">
         <div className="grid gap-6 lg:grid-cols-[320px_1fr]">
           {/* Left avatar card */}
-          <div className="rounded-3xl bg-slate-900 text-white p-8 flex flex-col items-center text-center shadow-lg relative overflow-hidden">
+          <div className="relative flex flex-col items-center overflow-hidden rounded-3xl bg-slate-900 p-5 text-center text-white shadow-lg sm:p-8">
             <div className="absolute inset-0 opacity-30 bg-[radial-gradient(circle_at_top,theme(colors.blue.500),transparent_60%)]" />
             <div className="relative">
               <div className="relative">
@@ -142,7 +176,7 @@ function ProfilePage() {
           </div>
 
           {/* Right form */}
-          <div className="rounded-3xl border border-border bg-card p-8">
+          <div className="min-w-0 rounded-3xl border border-border bg-card p-4 sm:p-6 md:p-8">
             <h1 className="font-display text-2xl font-semibold">Edit profile</h1>
             <p className="text-sm text-muted-foreground mt-1">Only your name, roll number and bio are visible to others.</p>
 
@@ -185,6 +219,66 @@ function ProfilePage() {
             </div>
           </div>
         </div>
+        {(clubApplicationsQuery.isError || (clubApplicationsQuery.data?.count ?? 0) > 0) && (
+          <section className="mt-6 rounded-2xl border bg-card p-4 shadow-sm sm:p-6">
+            <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+              <div className="flex min-w-0 items-start gap-3">
+                <div className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-primary/10 text-primary">
+                  <ClipboardList className="h-5 w-5" />
+                </div>
+                <div className="min-w-0">
+                  <h2 className="font-display text-lg font-semibold">My Club Applications</h2>
+                  {clubApplicationsQuery.isError ? (
+                    <p className="mt-1 break-words text-sm text-destructive">
+                      Couldn't load application status: {clubApplicationsQuery.error.message}
+                    </p>
+                  ) : (
+                    <p className="mt-1 text-sm text-muted-foreground">
+                      {clubApplicationsQuery.data?.count} application(s)
+                      {clubApplicationsQuery.data?.applications[0] &&
+                        ` · Latest status: ${clubApplicationsQuery.data.applications[0].status.replaceAll("_", " ")}`}
+                    </p>
+                  )}
+                </div>
+              </div>
+              <Button asChild variant="outline" className="w-full shrink-0 sm:w-auto">
+                <Link to="/clubs/my-applications">
+                  View applications <ArrowRight className="ml-2 h-4 w-4" />
+                </Link>
+              </Button>
+            </div>
+          </section>
+        )}
+        {(myBusinessQuery.isError || !!myBusinessQuery.data) && (
+          <section className="mt-6 rounded-2xl border bg-card p-4 shadow-sm sm:p-6">
+            <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+              <div className="flex min-w-0 items-start gap-3">
+                <div className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-primary/10 text-primary">
+                  <Store className="h-5 w-5" />
+                </div>
+                <div className="min-w-0">
+                  <h2 className="font-display text-lg font-semibold">My Business</h2>
+                  {myBusinessQuery.isError ? (
+                    <p className="mt-1 break-words text-sm text-destructive">
+                      Couldn't load your business: {myBusinessQuery.error.message}
+                    </p>
+                  ) : (
+                    <p className="mt-1 text-sm text-muted-foreground">
+                      {myBusinessQuery.data?.name}
+                      {myBusinessQuery.data?.status &&
+                        ` · Status: ${myBusinessQuery.data.status.replaceAll("_", " ")}`}
+                    </p>
+                  )}
+                </div>
+              </div>
+              <Button asChild variant="outline" className="w-full shrink-0 sm:w-auto">
+                <Link to="/business-hub/seller">
+                  Manage business <ArrowRight className="ml-2 h-4 w-4" />
+                </Link>
+              </Button>
+            </div>
+          </section>
+        )}
       </div>
     </AppShell>
   );

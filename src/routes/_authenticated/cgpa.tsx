@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect } from "react";
 import { AppShell } from "@/components/app-shell";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -13,8 +13,33 @@ export const Route = createFileRoute("/_authenticated/cgpa")({
 
 type Sem = { name: string; sgpa: string; credits: string };
 
+// Saved in this browser so the Dashboard can show your CGPA
+const STORAGE_KEY = "campone-cgpa";
+
 function CgpaPage() {
   const [semesters, setSemesters] = useState<Sem[]>([]);
+  const [loaded, setLoaded] = useState(false);
+
+  // load saved semesters after the page mounts
+  useEffect(() => {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) setSemesters(JSON.parse(raw));
+    } catch {
+      /* ignore broken or blocked storage */
+    }
+    setLoaded(true);
+  }, []);
+
+  // save whenever the list changes (only after the first load)
+  useEffect(() => {
+    if (!loaded) return;
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(semesters));
+    } catch {
+      /* ignore */
+    }
+  }, [semesters, loaded]);
   const [draft, setDraft] = useState<Sem>({ name: "", sgpa: "", credits: "" });
 
   const cgpa = useMemo(() => {

@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useState, useMemo } from "react";
+import { Fragment, useState, useMemo } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { AppShell } from "@/components/app-shell";
@@ -8,9 +8,9 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent } from "@/components/ui/card";
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { CalendarDays, ChevronLeft, ChevronRight, Loader2, Plus, Trash2 } from "lucide-react";
+import { CalendarDays, ChevronLeft, ChevronRight, Clock, FileText, Loader2, Plus, Trash2, Upload, X } from "lucide-react";
 import { toast } from "sonner";
 
 export const Route = createFileRoute("/_authenticated/exam-routine")({
@@ -22,14 +22,24 @@ type Routine = {
   id: string; title: string; start_date: string | null; end_date: string | null;
   department_id: string; uploader_id: string; college_id: string | null;
   university_id: string | null; payload: unknown;
+  document_path: string | null; document_name: string | null;
 };
 
-const HUES = ["bg-blue-500/15 border-blue-500/40 text-blue-700 dark:text-blue-300",
-  "bg-emerald-500/15 border-emerald-500/40 text-emerald-700 dark:text-emerald-300",
-  "bg-amber-500/15 border-amber-500/40 text-amber-700 dark:text-amber-300",
-  "bg-violet-500/15 border-violet-500/40 text-violet-700 dark:text-violet-300",
-  "bg-rose-500/15 border-rose-500/40 text-rose-700 dark:text-rose-300",
-  "bg-cyan-500/15 border-cyan-500/40 text-cyan-700 dark:text-cyan-300"];
+/*
+ * THEME NOTE: everything below uses your shadcn tokens (bg-card, border-border,
+ * text-muted-foreground, bg-primary …) so the profile Light/Dark switch restyles
+ * the whole page automatically. Only the subject colours need explicit dark: variants.
+ */
+const HUES = [
+  { chip: "bg-blue-500/10 border-blue-500 text-blue-800 dark:bg-blue-400/15 dark:border-blue-400 dark:text-blue-200", dot: "bg-blue-500" },
+  { chip: "bg-emerald-500/10 border-emerald-500 text-emerald-800 dark:bg-emerald-400/15 dark:border-emerald-400 dark:text-emerald-200", dot: "bg-emerald-500" },
+  { chip: "bg-amber-500/10 border-amber-500 text-amber-800 dark:bg-amber-400/15 dark:border-amber-400 dark:text-amber-200", dot: "bg-amber-500" },
+  { chip: "bg-violet-500/10 border-violet-500 text-violet-800 dark:bg-violet-400/15 dark:border-violet-400 dark:text-violet-200", dot: "bg-violet-500" },
+  { chip: "bg-rose-500/10 border-rose-500 text-rose-800 dark:bg-rose-400/15 dark:border-rose-400 dark:text-rose-200", dot: "bg-rose-500" },
+  { chip: "bg-cyan-500/10 border-cyan-500 text-cyan-800 dark:bg-cyan-400/15 dark:border-cyan-400 dark:text-cyan-200", dot: "bg-cyan-500" },
+];
+// same subject → same colour everywhere (calendar, list, mobile)
+const hueOf = (subject: string) => HUES[[...subject.toLowerCase().trim()].reduce((a, c) => (a * 31 + c.charCodeAt(0)) % 997, 7) % HUES.length];
 
 function ExamRoutinePage() {
   const { data: p } = useProfile();
@@ -37,6 +47,7 @@ function ExamRoutinePage() {
   const [open, setOpen] = useState(false);
   const [deptId, setDeptId] = useState<string | undefined>(undefined);
   const [weekStart, setWeekStart] = useState(() => startOfWeek(new Date()));
+  const [selDay, setSelDay] = useState(() => toIso(new Date())); // mobile: selected day
 
   const deptsQ = useQuery({
     queryKey: [
@@ -63,7 +74,9 @@ function ExamRoutinePage() {
     },
   });
 
-  const currentDept = deptId ?? p?.profile?.department_id ?? undefined;
+  const currentDept = p?.isAdmin
+    ? deptId ?? p?.profile?.department_id ?? undefined
+    : p?.profile?.department_id ?? undefined;
 
   const listQ = useQuery({
     queryKey: [
@@ -78,14 +91,15 @@ function ExamRoutinePage() {
       let query = supabase
         .from("exam_routines")
         .select(
-          "id, title, start_date, end_date, department_id, uploader_id, college_id, university_id, payload"
+          "id, title, start_date, end_date, department_id, uploader_id, college_id, university_id, payload, document_path, document_name"
         )
         .eq("department_id", currentDept!);
 
+      // match how the row was saved: same college, or (no college) same university
       if (p?.profile?.college_id) {
         query = query.eq("college_id", p.profile.college_id);
       } else {
-        query = query.eq("college_id", p!.profile!.college_id!);;
+        query = query.is("college_id", null).eq("university_id", p!.profile!.university_id!);
       }
 
       const { data, error } = await query.order("start_date", {
@@ -96,9 +110,14 @@ function ExamRoutinePage() {
 
       return (data ?? []) as Routine[];
     },
-  }); 
+  });
   const del = useMutation({
-    mutationFn: async (id: string) => { const { error } = await supabase.from("exam_routines").delete().eq("id", id); if (error) throw error; },
+    mutationFn: async (id: string) => {
+      const doc = listQ.data?.find((r) => r.id === id)?.document_path;
+      const { error } = await supabase.from("exam_routines").delete().eq("id", id);
+      if (error) throw error;
+      if (doc) await supabase.storage.from("exam-docs").remove([doc]); // best-effort cleanup
+    },
     onSuccess: () => { toast.success("Deleted"); qc.invalidateQueries({ queryKey: ["exam-routines"] }); },
     onError: (e) => toast.error((e as Error).message),
   });
@@ -114,111 +133,246 @@ function ExamRoutinePage() {
   }, [listQ.data]);
 
   const days = Array.from({ length: 7 }, (_, i) => addDays(weekStart, i));
-  const hours = Array.from({ length: 10 }, (_, i) => 8 + i); // 8am-6pm
+  const weekKeys = days.map(toIso);
+  const weekExams = allExams.filter((e) => weekKeys.includes(e.date));
+
+  // visible hours: 8am–6pm by default, grows if an exam falls outside
+  const hStart = Math.min(8, ...allExams.map((e) => parseHour(e.time)));
+  const hEnd = Math.max(17, ...allExams.map((e) => parseHour(e.time)));
+  const hours = Array.from({ length: hEnd - hStart + 1 }, (_, i) => hStart + i);
+
+  // next upcoming exam for the highlight card
+  const nextExam = useMemo(() => {
+    const now = toIso(new Date()) + " " + new Date().toTimeString().slice(0, 5);
+    return [...allExams].filter((e) => `${e.date} ${e.time}` >= now).sort((a, b) => `${a.date} ${a.time}`.localeCompare(`${b.date} ${b.time}`))[0];
+  }, [allExams]);
+
+  function jumpTo(dateIso: string) {
+    const d = fromIso(dateIso);
+    setWeekStart(startOfWeek(d));
+    setSelDay(dateIso);
+  }
+  function shiftWeek(n: number) {
+    const w = addDays(weekStart, n * 7);
+    setWeekStart(w);
+    setSelDay(toIso(w));
+  }
+  const dayExams = allExams.filter((e) => e.date === selDay).sort((a, b) => a.time.localeCompare(b.time));
 
   return (
     <AppShell title="Exam Routine">
-      <div className="p-6 md:p-8 max-w-7xl mx-auto space-y-6">
-        <div className="flex flex-wrap items-center justify-between gap-3">
+      <div className="p-4 sm:p-6 md:p-8 max-w-7xl mx-auto space-y-5">
+        {/* Header */}
+        <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
-            <h1 className="font-display text-2xl font-semibold">Exam Schedule</h1>
-            <p className="text-sm text-muted-foreground">Weekly view — pick any department in your university.</p>
+            <h1 className="font-display text-2xl sm:text-3xl font-bold tracking-tight">Exam Schedule</h1>
+            <p className="text-sm text-muted-foreground">
+              {p?.isAdmin
+                ? "Weekly view — pick a department in your institution."
+                : "Weekly view — exam schedule for your department."}
+            </p>
           </div>
-          <div className="flex items-center gap-2">
-            <Select value={currentDept} onValueChange={setDeptId}>
-              <SelectTrigger className="w-56"><SelectValue placeholder="Department" /></SelectTrigger>
-              <SelectContent>
-                {deptsQ.data?.map((d) => <SelectItem key={d.id} value={d.id}>{d.name}</SelectItem>)}
-              </SelectContent>
-            </Select>
+          <div className="flex w-full sm:w-auto items-center gap-2">
+            {p?.isAdmin && (
+              <Select value={currentDept} onValueChange={setDeptId}>
+                <SelectTrigger className="flex-1 sm:w-64 h-10 rounded-xl bg-card font-medium"><SelectValue placeholder="Department" /></SelectTrigger>
+                <SelectContent>
+                  {deptsQ.data?.map((d) => <SelectItem key={d.id} value={d.id}>{d.name}</SelectItem>)}
+                </SelectContent>
+              </Select>
+            )}
             <Dialog open={open} onOpenChange={setOpen}>
-              <DialogTrigger asChild><Button><Plus className="h-4 w-4 mr-1" />Add routine</Button></DialogTrigger>
-              <DialogContent>
-                <DialogHeader><DialogTitle className="font-display">New routine</DialogTitle></DialogHeader>
-                <AddRoutineForm onDone={() => { setOpen(false); qc.invalidateQueries({ queryKey: ["exam-routines"] }); }} />
+              <DialogTrigger asChild>
+                <Button className="h-10 rounded-xl px-4 font-semibold shadow-md shadow-primary/25 max-sm:fixed max-sm:bottom-5 max-sm:right-4 max-sm:z-30 max-sm:h-12 max-sm:rounded-full max-sm:px-5 max-sm:shadow-lg">
+                  <Plus className="h-4 w-4 mr-1.5" />Add routine
+                </Button>
+              </DialogTrigger>
+              {/* centered modal on desktop, bottom sheet on phones */}
+              <DialogContent className="sm:max-w-2xl rounded-2xl p-0 gap-0 max-h-[92dvh] flex flex-col overflow-hidden max-sm:top-auto max-sm:bottom-0 max-sm:translate-y-0 max-sm:max-w-none max-sm:w-full max-sm:rounded-b-none max-sm:data-[state=open]:slide-in-from-bottom">
+                <DialogHeader className="px-5 pt-5 pb-2 text-left">
+                  <DialogTitle className="font-display text-xl">New exam routine</DialogTitle>
+                  <DialogDescription>Fill this in once — we'll put every exam on your calendar.</DialogDescription>
+                </DialogHeader>
+                <AddRoutineForm onDone={(first) => { setOpen(false); qc.invalidateQueries({ queryKey: ["exam-routines"] }); if (first) jumpTo(first); }} />
               </DialogContent>
             </Dialog>
           </div>
         </div>
 
-        <div className="grid gap-4 lg:grid-cols-[1fr_320px]">
-          {/* Week grid */}
-          <Card>
-            <CardContent className="p-4">
-              <div className="flex items-center justify-between mb-4">
+        <div className="grid gap-5 lg:grid-cols-[1fr_340px]">
+          {/* ─────────── Calendar ─────────── */}
+          <Card className="rounded-2xl shadow-sm overflow-hidden">
+            <CardContent className="p-0">
+              <div className="flex items-center justify-between gap-3 p-4 border-b border-border">
                 <div>
-                  <div className="font-display font-semibold">{fmtMonth(weekStart)}</div>
-                  <div className="text-xs text-muted-foreground">{fmtDate(days[0])} — {fmtDate(days[6])}</div>
+                  <div className="font-display text-lg font-bold">{fmtMonth(weekStart)}</div>
+                  <div className="text-xs text-muted-foreground">
+                    {fmtDate(days[0])} — {fmtDate(days[6])} · {weekExams.length} exam{weekExams.length === 1 ? "" : "s"}
+                  </div>
                 </div>
-                <div className="flex gap-1">
-                  <Button size="icon" variant="outline" onClick={() => setWeekStart(addDays(weekStart, -7))}><ChevronLeft className="h-4 w-4" /></Button>
-                  <Button size="sm" variant="outline" onClick={() => setWeekStart(startOfWeek(new Date()))}>Today</Button>
-                  <Button size="icon" variant="outline" onClick={() => setWeekStart(addDays(weekStart, 7))}><ChevronRight className="h-4 w-4" /></Button>
+                <div className="flex items-center gap-1.5">
+                  <Button size="icon" variant="ghost" className="h-9 w-9 rounded-xl" onClick={() => shiftWeek(-1)} aria-label="Previous week"><ChevronLeft className="h-4 w-4" /></Button>
+                  <Button size="sm" variant="outline" className="rounded-xl font-semibold" onClick={() => jumpTo(toIso(new Date()))}>Today</Button>
+                  <Button size="icon" variant="ghost" className="h-9 w-9 rounded-xl" onClick={() => shiftWeek(1)} aria-label="Next week"><ChevronRight className="h-4 w-4" /></Button>
                 </div>
               </div>
 
-              <div className="grid grid-cols-[48px_repeat(7,1fr)] text-xs">
-                <div />
-                {days.map((d) => (
-                  <div key={d.toISOString()} className={`text-center py-2 ${isSameDay(d, new Date()) ? "text-primary font-semibold" : "text-muted-foreground"}`}>
-                    <div className="uppercase tracking-wider">{fmtDay(d)}</div>
-                    <div className="font-display text-base text-foreground">{d.getDate()}</div>
-                  </div>
-                ))}
+              {/* Mobile: day strip + agenda */}
+              <div className="md:hidden">
+                <div className="grid grid-cols-7 gap-1 p-3 border-b border-border">
+                  {days.map((d) => {
+                    const k = toIso(d);
+                    const n = allExams.filter((e) => e.date === k).length;
+                    const sel = k === selDay;
+                    const today = isSameDay(d, new Date());
+                    return (
+                      <button key={k} onClick={() => setSelDay(k)}
+                        className={`flex flex-col items-center gap-0.5 rounded-xl py-2 transition-colors ${sel ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:bg-muted"}`}>
+                        <span className="text-[10px] font-semibold uppercase tracking-wide">{fmtDay(d).slice(0, 1)}</span>
+                        <span className={`font-display text-base font-bold ${sel ? "" : today ? "text-primary" : "text-foreground"}`}>{d.getDate()}</span>
+                        <span className="flex h-1.5 gap-0.5">
+                          {Array.from({ length: Math.min(n, 3) }).map((_, i) => <i key={i} className={`h-1.5 w-1.5 rounded-full ${sel ? "bg-primary-foreground" : "bg-primary"}`} />)}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+                <div className="p-4 space-y-3">
+                  <div className="font-display font-semibold">{fromIso(selDay).toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "long" })}</div>
+                  {dayExams.length === 0 ? (
+                    <div className="rounded-xl border border-dashed border-border py-8 text-center text-sm text-muted-foreground">No exams on this day 🎉</div>
+                  ) : dayExams.map((e, i) => (
+                    <div key={i} className="flex gap-3">
+                      <div className="w-16 shrink-0 pt-3 text-xs font-semibold text-muted-foreground">{fmt12(e.time)}</div>
+                      <div className={`flex-1 rounded-xl border-l-4 px-3 py-2.5 ${hueOf(e.subject).chip}`}>
+                        <div className="font-semibold">{e.subject}</div>
+                        <div className="text-xs opacity-75">{e.routineTitle}</div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              {/* Desktop: week grid */}
+              <div className="hidden md:grid grid-cols-[56px_repeat(7,1fr)] text-xs">
+                <div className="border-b border-border" />
+                {days.map((d) => {
+                  const today = isSameDay(d, new Date());
+                  return (
+                    <div key={d.toISOString()} className={`text-center py-2.5 border-b border-l border-border ${today ? "bg-primary/5" : ""}`}>
+                      <div className="uppercase tracking-wider text-[11px] font-semibold text-muted-foreground">{fmtDay(d)}</div>
+                      <div className={`mx-auto mt-0.5 grid h-8 w-8 place-items-center rounded-full font-display text-base font-bold ${today ? "bg-primary text-primary-foreground" : "text-foreground"}`}>{d.getDate()}</div>
+                    </div>
+                  );
+                })}
 
                 {hours.map((h) => (
-                  <>
-                    <div key={"h" + h} className="text-right pr-2 text-muted-foreground pt-2 border-t border-border/60">
-                      {h}:00
+                  <Fragment key={h}>
+                    <div className="text-right pr-2 pt-1.5 text-[11px] font-medium text-muted-foreground border-t border-border/60">
+                      {fmtHour(h)}
                     </div>
                     {days.map((d) => {
                       const key = toIso(d);
                       const exams = allExams.filter((e) => e.date === key && parseHour(e.time) === h);
+                      const today = isSameDay(d, new Date());
                       return (
-                        <div key={key + "-" + h} className="min-h-14 border-t border-l border-border/60 first:border-l-0 relative p-1">
+                        <div key={key + "-" + h} className={`min-h-16 border-t border-l border-border/60 relative p-1 space-y-1 ${today ? "bg-primary/5" : ""}`}>
                           {exams.map((e, i) => (
-                            <div key={i} className={`text-[10px] px-2 py-1 rounded-md border ${HUES[i % HUES.length]} truncate`} title={e.subject}>
-                              <div className="font-semibold truncate">{e.subject}</div>
-                              <div className="opacity-70">{e.time}</div>
+                            <div key={i} title={`${e.subject} · ${fmt12(e.time)}`}
+                              className={`rounded-lg border-l-4 px-2 py-1.5 text-[11px] leading-tight transition-transform hover:scale-[1.03] hover:shadow-md ${hueOf(e.subject).chip}`}>
+                              <div className="font-semibold line-clamp-2">{e.subject}</div>
+                              <div className="opacity-75 mt-0.5">{fmt12(e.time)}</div>
                             </div>
                           ))}
                         </div>
                       );
                     })}
-                  </>
+                  </Fragment>
                 ))}
               </div>
+
+              {weekExams.length === 0 && (
+                <div className="hidden md:block border-t border-border py-4 text-center text-sm text-muted-foreground">
+                  No exams this week — use <span className="font-semibold text-foreground">Add routine</span> and they'll appear here.
+                </div>
+              )}
             </CardContent>
           </Card>
 
-          {/* Right rail — routines list */}
+          {/* ─────────── Right rail ─────────── */}
           <div className="space-y-4">
-            <Card>
+            {/* Next exam */}
+            <div className="rounded-2xl p-5 text-primary-foreground bg-gradient-to-br from-primary to-primary/70 shadow-md">
+              <div className="text-[11px] font-semibold uppercase tracking-widest opacity-80">Next exam</div>
+              {nextExam ? (
+                <>
+                  <div className="font-display text-xl font-bold mt-1">{nextExam.subject}</div>
+                  <div className="text-sm opacity-90 flex items-center gap-1.5 mt-0.5">
+                    <Clock className="h-3.5 w-3.5" />
+                    {fromIso(nextExam.date).toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "short" })} · {fmt12(nextExam.time)}
+                  </div>
+                  <span className="inline-block mt-3 rounded-full bg-white/20 px-3 py-1 text-xs font-semibold">{daysFromNow(nextExam.date)}</span>
+                </>
+              ) : (
+                <div className="mt-1 text-sm opacity-90">Nothing scheduled yet.</div>
+              )}
+            </div>
+
+            {/* Routines list */}
+            <Card className="rounded-2xl shadow-sm">
               <CardContent className="p-4">
-                <div className="font-display font-semibold mb-3 flex items-center gap-2">
+                <div className="font-display font-bold mb-3 flex items-center gap-2">
                   <CalendarDays className="h-4 w-4 text-primary" />Termtest schedule
+                  {(listQ.data?.length ?? 0) > 0 && <span className="ml-auto text-xs font-medium text-muted-foreground">{listQ.data!.length}</span>}
                 </div>
-                {listQ.isLoading ? (
+                {listQ.isError ? (
+                  <div className="rounded-xl border border-destructive/40 bg-destructive/10 p-3 text-sm text-destructive">
+                    Couldn't load routines: {(listQ.error as Error).message}
+                  </div>
+                ) : listQ.isLoading ? (
                   <div className="text-sm text-muted-foreground flex items-center gap-2"><Loader2 className="h-3.5 w-3.5 animate-spin" />Loading…</div>
                 ) : (listQ.data?.length ?? 0) === 0 ? (
-                  <div className="text-sm text-muted-foreground">No routines yet.</div>
+                  <div className="rounded-xl border border-dashed border-border py-8 text-center text-sm text-muted-foreground">No routines yet.<br />Tap “Add routine” to create one.</div>
                 ) : (
                   <ul className="space-y-3">
-                    {listQ.data?.map((r, i) => {
+                    {listQ.data?.map((r) => {
                       const canEdit = r.department_id === p?.profile?.department_id || p?.isAdmin;
+                      const rows = ((r.payload as ExamRow[] | null) ?? []).slice().sort((a, b) => `${a.date} ${a.time}`.localeCompare(`${b.date} ${b.time}`));
+                      const from = r.start_date ?? rows[0]?.date;
+                      const to = r.end_date ?? rows[rows.length - 1]?.date;
                       return (
-                        <li key={r.id} className="flex items-start gap-3">
-                          <div className={`h-8 w-8 rounded-lg flex items-center justify-center shrink-0 ${HUES[i % HUES.length]}`}>
-                            <CalendarDays className="h-4 w-4" />
+                        <li key={r.id} className="rounded-xl border border-border bg-muted/40 p-3">
+                          <div className="flex items-start gap-2">
+                            <button type="button" className="min-w-0 flex-1 text-left" onClick={() => from && jumpTo(from)}>
+                              <div className="font-display text-sm font-bold truncate">{r.title}</div>
+                              <div className="text-[11px] text-muted-foreground">{from ?? "—"} → {to ?? "—"} · {rows.length} exam{rows.length === 1 ? "" : "s"}</div>
+                            </button>
+                            {canEdit && (
+                              <Button size="icon" variant="ghost" className="h-7 w-7 text-destructive hover:bg-destructive/10" onClick={() => del.mutate(r.id)} aria-label="Delete routine">
+                                <Trash2 className="h-3.5 w-3.5" />
+                              </Button>
+                            )}
                           </div>
-                          <div className="min-w-0 flex-1">
-                            <div className="font-display text-sm font-semibold truncate">{r.title}</div>
-                            <div className="text-[11px] text-muted-foreground">{r.start_date ?? "—"} → {r.end_date ?? "—"}</div>
-                          </div>
-                          {canEdit && (
-                            <Button size="icon" variant="ghost" className="h-7 w-7 text-destructive" onClick={() => del.mutate(r.id)}>
-                              <Trash2 className="h-3.5 w-3.5" />
-                            </Button>
+                          {r.document_path && (
+                            <button type="button" className="mt-2 inline-flex max-w-full items-center gap-1.5 rounded-full bg-primary/10 px-3 py-1 text-xs font-medium text-primary hover:bg-primary/15"
+                              onClick={async () => {
+                                const { data, error } = await supabase.storage.from("exam-docs").createSignedUrl(r.document_path!, 60);
+                                if (error) return toast.error(error.message);
+                                window.open(data.signedUrl, "_blank");
+                              }}>
+                              <FileText className="h-3.5 w-3.5 shrink-0" /><span className="truncate">{r.document_name ?? "Routine document"}</span>
+                            </button>
+                          )}
+                          {rows.length > 0 && (
+                            <div className="mt-2.5 space-y-1.5">
+                              {rows.map((e, i) => (
+                                <div key={i} className="flex items-center gap-2 rounded-lg bg-card px-2.5 py-1.5 text-xs">
+                                  <i className={`h-2 w-2 rounded-full shrink-0 ${hueOf(e.subject).dot}`} />
+                                  <span className="flex-1 truncate font-medium">{e.subject}</span>
+                                  <span className="text-muted-foreground whitespace-nowrap">{fmtDate(fromIso(e.date))} · {fmt12(e.time)}</span>
+                                </div>
+                              ))}
+                            </div>
                           )}
                         </li>
                       );
@@ -234,62 +388,154 @@ function ExamRoutinePage() {
   );
 }
 
-function AddRoutineForm({ onDone }: { onDone: () => void }) {
+const QUICK_TITLES = ["Term Test", "Midterm", "Final Exam", "Class Test"];
+
+function AddRoutineForm({ onDone }: { onDone: (firstDate?: string) => void }) {
   const { data: p } = useProfile();
   const [title, setTitle] = useState("");
   const [start, setStart] = useState("");
   const [end, setEnd] = useState("");
-  const [rows, setRows] = useState<ExamRow[]>([{ subject: "", date: "", time: "10:00" }]);
+  const [rows, setRows] = useState<ExamRow[]>([{ subject: "", date: toIso(addDays(new Date(), 1)), time: "10:00" }]);
+  const [file, setFile] = useState<File | null>(null);
   const [busy, setBusy] = useState(false);
+
+  const filled = rows.filter((r) => r.subject || r.date);
+  const valid = title.trim().length > 0 && filled.length > 0 && filled.every((r) => r.subject.trim() && r.date && r.time);
+  const dates = filled.map((r) => r.date).filter(Boolean).sort();
+
+  const setRow = (i: number, patch: Partial<ExamRow>) => setRows((r) => r.map((x, j) => (j === i ? { ...x, ...patch } : x)));
+  // new row copies the previous time and moves the date forward one day
+  const addRow = () => setRows((r) => {
+    const last = r[r.length - 1];
+    return [...r, { subject: "", date: last?.date ? toIso(addDays(fromIso(last.date), 1)) : "", time: last?.time || "10:00" }];
+  });
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
-    if (!p?.profile) return;
+    if (!p?.profile || !valid) return;
     setBusy(true);
     try {
+      const payload = rows.filter((r) => r.subject);
+      let document_path: string | null = null;
+      if (file) {
+        const ext = file.name.split(".").pop();
+        document_path = `${p.profile.user_id}/${crypto.randomUUID()}.${ext}`;
+        const { error: upErr } = await supabase.storage.from("exam-docs").upload(document_path, file);
+        if (upErr) throw upErr;
+      }
       const { error } = await supabase.from("exam_routines").insert({
-         uploader_id: p.profile.user_id,
-         university_id: p.profile.university_id!,
-         college_id: p.profile.college_id,
-         department_id: p.profile.department_id!,
-         semester_id: p.profile.semester_id,
+        uploader_id: p.profile.user_id,
+        university_id: p.profile.university_id!,
+        college_id: p.profile.college_id,
+        department_id: p.profile.department_id!,
+        semester_id: p.profile.semester_id,
         title,
-        start_date: start || null,
-        end_date: end || null,
-        payload: rows.filter((r) => r.subject),
+        // start/end are optional — if left empty we use the first/last exam date
+        start_date: start || dates[0] || null,
+        end_date: end || dates[dates.length - 1] || null,
+        payload,
+        document_path,
+        document_name: file?.name ?? null,
       });
       if (error) throw error;
-      toast.success("Saved");
-      onDone();
+      toast.success("Saved — exams added to your calendar");
+      onDone(dates[0]);
     } catch (err) { toast.error((err as Error).message); } finally { setBusy(false); }
   }
 
+  const Step = ({ n, children, hint }: { n: number; children: React.ReactNode; hint?: string }) => (
+    <div className="flex items-center gap-2 mb-2">
+      <span className="grid h-5 w-5 place-items-center rounded-full bg-primary/10 text-[11px] font-bold text-primary">{n}</span>
+      <Label className="font-semibold">{children}</Label>
+      {hint && <span className="ml-auto text-xs text-muted-foreground">{hint}</span>}
+    </div>
+  );
+
   return (
-    <form onSubmit={submit} className="space-y-3">
-      <div><Label>Title</Label><Input value={title} onChange={(e) => setTitle(e.target.value)} required placeholder="Mid-sem exams" /></div>
-      <div className="grid grid-cols-2 gap-2">
-        <div><Label>Start</Label><Input type="date" value={start} onChange={(e) => setStart(e.target.value)} /></div>
-        <div><Label>End</Label><Input type="date" value={end} onChange={(e) => setEnd(e.target.value)} /></div>
-      </div>
-      <div className="space-y-2">
-        <Label>Exams</Label>
-        {rows.map((row, i) => (
-          <div key={i} className="grid grid-cols-[1fr_140px_100px_auto] gap-2">
-            <Input placeholder="Subject" value={row.subject} onChange={(e) => setRows(r => r.map((x, j) => j === i ? { ...x, subject: e.target.value } : x))} />
-            <Input type="date" value={row.date} onChange={(e) => setRows(r => r.map((x, j) => j === i ? { ...x, date: e.target.value } : x))} />
-            <Input type="time" value={row.time} onChange={(e) => setRows(r => r.map((x, j) => j === i ? { ...x, time: e.target.value } : x))} />
-            <Button type="button" size="icon" variant="ghost" className="text-destructive" onClick={() => setRows(r => r.filter((_, j) => j !== i))}>
-              <Trash2 className="h-4 w-4" />
-            </Button>
+    <form onSubmit={submit} className="flex min-h-0 flex-1 flex-col">
+      <div className="flex-1 space-y-5 overflow-y-auto px-5 py-3">
+        <div>
+          <Step n={1}>What is this routine called?</Step>
+          <Input value={title} onChange={(e) => setTitle(e.target.value)} required autoFocus placeholder="Mid-sem exams" className="h-11 rounded-xl bg-muted/40" />
+          <div className="mt-2 flex flex-wrap gap-1.5">
+            {QUICK_TITLES.map((t) => (
+              <button key={t} type="button" onClick={() => setTitle(t)}
+                className={`rounded-full border px-3 py-1 text-xs font-medium transition-colors ${title === t ? "border-primary bg-primary/10 text-primary" : "border-border text-muted-foreground hover:border-primary hover:text-primary"}`}>
+                {t}
+              </button>
+            ))}
           </div>
-        ))}
-        <Button type="button" variant="outline" size="sm" onClick={() => setRows(r => [...r, { subject: "", date: "", time: "10:00" }])}>
-          <Plus className="h-3.5 w-3.5 mr-1" />Add exam
+        </div>
+
+        <div>
+          <Step n={2} hint="subject · date · time">Add your exams</Step>
+          <div className="space-y-2.5">
+            {rows.map((row, i) => (
+              <div key={i} className="relative grid grid-cols-2 gap-2 rounded-xl border border-border bg-muted/40 p-3 sm:grid-cols-[1fr_150px_110px_auto] sm:items-center sm:border-0 sm:bg-transparent sm:p-0">
+                <Input className="col-span-2 sm:col-span-1 h-10 rounded-lg bg-card pr-10 sm:pr-3" placeholder="Subject" value={row.subject} autoFocus={i > 0}
+                  onChange={(e) => setRow(i, { subject: e.target.value })}
+                  onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); if (i === rows.length - 1 && row.subject.trim()) addRow(); } }} />
+                <Input className="h-10 rounded-lg bg-card" type="date" value={row.date} onChange={(e) => setRow(i, { date: e.target.value })} />
+                <Input className="h-10 rounded-lg bg-card" type="time" value={row.time} onChange={(e) => setRow(i, { time: e.target.value })} />
+                <Button type="button" size="icon" variant="ghost"
+                  className="absolute right-2 top-2 h-9 w-9 text-muted-foreground hover:text-destructive sm:static"
+                  aria-label="Remove exam"
+                  onClick={() => setRows((r) => (r.length > 1 ? r.filter((_, j) => j !== i) : [{ subject: "", date: "", time: "10:00" }]))}>
+                  <X className="h-4 w-4" />
+                </Button>
+              </div>
+            ))}
+          </div>
+          <Button type="button" variant="outline" onClick={addRow}
+            className="mt-2.5 w-full rounded-xl border-dashed text-primary hover:bg-primary/5 hover:text-primary">
+            <Plus className="h-4 w-4 mr-1.5" />Add another exam
+          </Button>
+        </div>
+
+        <div>
+          <Step n={3} hint="optional">Routine document</Step>
+          <label className="flex cursor-pointer items-center gap-3 rounded-xl border border-dashed border-border bg-muted/40 p-3 transition-colors hover:border-primary hover:bg-primary/5">
+            <span className="grid h-10 w-10 shrink-0 place-items-center rounded-lg bg-primary/10 text-primary"><Upload className="h-4 w-4" /></span>
+            <span className="min-w-0 flex-1">
+              <b className="block truncate text-sm">{file ? file.name : "Upload PDF or image"}</b>
+              <small className="text-muted-foreground">{file ? `${(file.size / 1024).toFixed(0)} KB · tap to replace` : "Max 10 MB"}</small>
+            </span>
+            {file && (
+              <Button type="button" size="icon" variant="ghost" className="h-8 w-8 text-muted-foreground hover:text-destructive"
+                aria-label="Remove file" onClick={(e) => { e.preventDefault(); setFile(null); }}>
+                <X className="h-4 w-4" />
+              </Button>
+            )}
+            <input type="file" hidden accept=".pdf,image/*"
+              onChange={(e) => {
+                const f = e.target.files?.[0] ?? null;
+                e.target.value = "";
+                if (f && f.size > 10 * 1024 * 1024) return toast.error("File must be under 10 MB");
+                setFile(f);
+              }} />
+          </label>
+        </div>
+
+        <div>
+          <Step n={4} hint="optional">Routine period</Step>
+          <div className="grid grid-cols-2 gap-2">
+            <div><Label className="text-xs text-muted-foreground">Start</Label><Input className="h-10 rounded-lg bg-muted/40" type="date" value={start} onChange={(e) => setStart(e.target.value)} /></div>
+            <div><Label className="text-xs text-muted-foreground">End</Label><Input className="h-10 rounded-lg bg-muted/40" type="date" value={end} onChange={(e) => setEnd(e.target.value)} /></div>
+          </div>
+          <p className="mt-1.5 text-xs text-muted-foreground">Leave empty and we'll use your first and last exam dates.</p>
+        </div>
+      </div>
+
+      <div className="flex items-center gap-3 border-t border-border bg-card px-5 py-3.5 max-sm:pb-[max(0.875rem,env(safe-area-inset-bottom))]">
+        <div className="hidden min-w-0 flex-1 text-sm text-muted-foreground sm:block">
+          {dates.length
+            ? <><b className="text-foreground">{filled.length} exam{filled.length > 1 ? "s" : ""}</b> · {fmtDate(fromIso(dates[0]))}{dates.length > 1 && dates[0] !== dates[dates.length - 1] ? ` → ${fmtDate(fromIso(dates[dates.length - 1]))}` : ""}</>
+            : "Add at least one exam"}
+        </div>
+        <Button type="submit" disabled={busy || !valid} className="h-11 rounded-xl px-6 font-semibold max-sm:flex-1">
+          {busy && <Loader2 className="h-4 w-4 mr-2 animate-spin" />}Save routine
         </Button>
       </div>
-      <Button type="submit" disabled={busy} className="w-full">
-        {busy && <Loader2 className="h-4 w-4 mr-2 animate-spin" />}Save routine
-      </Button>
     </form>
   );
 }
@@ -302,4 +548,11 @@ function fmtDay(d: Date) { return d.toLocaleDateString(undefined, { weekday: "sh
 function fmtDate(d: Date) { return d.toLocaleDateString(undefined, { month: "short", day: "numeric" }); }
 function fmtMonth(d: Date) { return d.toLocaleDateString(undefined, { month: "long", year: "numeric" }); }
 function toIso(d: Date) { const y = d.getFullYear(); const m = String(d.getMonth() + 1).padStart(2, "0"); const day = String(d.getDate()).padStart(2, "0"); return `${y}-${m}-${day}`; }
+function fromIso(s: string) { const [y, m, d] = s.split("-").map(Number); return new Date(y, m - 1, d); }
 function parseHour(t: string) { const m = /(\d{1,2}):/.exec(t); return m ? parseInt(m[1], 10) : 9; }
+function fmtHour(h: number) { return `${h % 12 || 12} ${h >= 12 ? "PM" : "AM"}`; }
+function fmt12(t: string) { const m = /(\d{1,2}):(\d{2})/.exec(t); if (!m) return t; const h = parseInt(m[1], 10); return `${h % 12 || 12}:${m[2]} ${h >= 12 ? "PM" : "AM"}`; }
+function daysFromNow(dateIso: string) {
+  const n = Math.round((fromIso(dateIso).getTime() - fromIso(toIso(new Date())).getTime()) / 864e5);
+  return n <= 0 ? "Today" : n === 1 ? "Tomorrow" : `In ${n} days`;
+}

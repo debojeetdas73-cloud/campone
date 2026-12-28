@@ -1,0 +1,18 @@
+alter table public.colleges
+  add column if not exists short_name text,
+  add column if not exists college_type text,
+  add column if not exists ownership text,
+  add column if not exists academic_status text,
+  add column if not exists state text,
+  add column if not exists city text,
+  add column if not exists address text,
+  add column if not exists pincode text,
+  add column if not exists website text,
+  add column if not exists email text,
+  add column if not exists phone text,
+  add column if not exists description text,
+  add column if not exists established_year integer,
+  add column if not exists cover_url text,
+  add column if not exists status text not null default 'active',
+  add column if not exists is_verified boolean not null default false,
+  add column if not exists deleted_at timestamptz;

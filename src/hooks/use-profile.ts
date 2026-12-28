@@ -53,20 +53,40 @@ export function useProfile() {
       const [{ data: profile }, { data: roles }, { data: scoped }] = await Promise.all([
         supabase.from("profiles").select("*").eq("user_id", userData.user.id).maybeSingle(),
         supabase.from("user_roles").select("role").eq("user_id", userData.user.id),
-        supabase.from("role_assignments").select("role, university_id, department_id").eq("user_id", userData.user.id),
+        supabase.from("role_assignments").select("role, university_id, college_id, department_id").eq("user_id", userData.user.id),
       ]);
 
-      const roleList = (roles ?? []).map((r) => r.role as string);
-      const isAdmin = roleList.includes("admin");
+      const roleList = [
+        ...(roles ?? []).map((r) => r.role as string),
+        ...(scoped ?? []).map((r) => r.role as string),
+      ];
+      const isAdmin = roleList.some((role) =>
+        ["admin", "university_admin", "college_admin", "dept_moderator"].includes(role),
+      );
+      const assignedUniversityId =
+        profile?.university_id ??
+        (scoped ?? []).find((assignment) => assignment.university_id)?.university_id ??
+        null;
+      const assignedCollegeId =
+        (scoped ?? []).find((assignment) => assignment.college_id)?.college_id ??
+        profile?.college_id ??
+        null;
+      const effectiveProfile = profile
+        ? ({
+          ...profile,
+          university_id: assignedUniversityId,
+          college_id: assignedCollegeId,
+        } as Profile)
+        : null;
 
       let university = null;
       let college = null;
       let department = null;
       let semester = null;
 
-      if (profile?.university_id) {
+      if (assignedUniversityId) {
         const { data } = await supabase
-          .from("universities").select("id, name, cover_url, logo_url").eq("id", profile.university_id).maybeSingle();
+          .from("universities").select("id, name, cover_url, logo_url").eq("id", assignedUniversityId).maybeSingle();
         university = data;
       }
       if (profile?.college_id) {
@@ -90,10 +110,15 @@ export function useProfile() {
       }
 
       return {
-        profile: (profile as Profile) ?? null,
+        profile: effectiveProfile,
         isAdmin,
         roles: roleList,
-        scopedRoles: (scoped ?? []) as Array<{ role: string; university_id: string | null; department_id: string | null }>,
+        scopedRoles: (scoped ?? []) as Array<{
+          role: string;
+          university_id: string | null;
+          college_id: string | null;
+          department_id: string | null;
+        }>,
         university,
         college,
         department,

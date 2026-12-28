@@ -30,6 +30,9 @@ import {
   Download,
   Sparkles,
   Link as LinkIcon,
+  Megaphone,
+  Users,
+  Store,
 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useProfile } from "@/hooks/use-profile";
@@ -39,20 +42,32 @@ const primary = [
   { title: "Dashboard", url: "/dashboard", icon: LayoutDashboard },
   { title: "Notes", url: "/notes", icon: BookOpen },
   { title: "PYQ", url: "/pyq", icon: FileText },
+  { title: "Notice Board", url: "/notice-board", icon: Megaphone },
   { title: "Exam Routine", url: "/exam-routine", icon: CalendarDays },
   { title: "Attendance", url: "/attendance", icon: ClipboardCheck },
   { title: "CGPA", url: "/cgpa", icon: Calculator },
 ] as const;
 
 const community = [
+  { title: "Clubs", url: "/clubs/", icon: Users },
   { title: "Events", url: "/events", icon: Sparkles },
   { title: "Projects", url: "/projects", icon: Lightbulb },
   { title: "Internships", url: "/internships", icon: Briefcase },
   { title: "Marketplace", url: "/marketplace", icon: ShoppingBag },
+  { title: "Business Hub", url: "/business-hub", icon: Store },
+  { title: "Books", url: "/books", icon: BookOpen },
   { title: "Lost & Found", url: "/lost-found", icon: Search },
+  { title: "My Documents", url: "/documents", icon: FileText, },
   { title: "Downloads", url: "/downloads", icon: Download },
   { title: "Uni Links", url: "/university-links", icon: LinkIcon },
 ] as const;
+
+/* Shared look for every menu button: soft rounded pill, tinted when active (works in light and dark) */
+const navBtn =
+  "h-10 gap-3 rounded-xl px-3 font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground data-[active=true]:bg-primary/10 data-[active=true]:font-semibold data-[active=true]:text-primary dark:data-[active=true]:bg-primary/15";
+
+const groupLabel =
+  "font-mono text-[11px] font-medium uppercase tracking-[0.12em] text-muted-foreground/80";
 
 export function AppSidebar() {
   const { state } = useSidebar();
@@ -74,9 +89,9 @@ export function AppSidebar() {
       const active = pathname === item.url || pathname.startsWith(item.url + "/");
       return (
         <SidebarMenuItem key={item.url}>
-          <SidebarMenuButton asChild isActive={active}>
-            <Link to={item.url} className="flex items-center gap-2">
-              <item.icon className="h-4 w-4" />
+          <SidebarMenuButton asChild isActive={active} className={navBtn}>
+            <Link to={item.url} className="flex items-center gap-3">
+              <item.icon className="h-[18px] w-[18px]" />
               {!collapsed && <span>{item.title}</span>}
             </Link>
           </SidebarMenuButton>
@@ -86,45 +101,59 @@ export function AppSidebar() {
 
   return (
     <Sidebar collapsible="icon">
-      <SidebarHeader className="p-4">
-        <Link to="/dashboard" className="flex items-center gap-2 font-display font-semibold">
-          <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-primary text-primary-foreground">
-            <GraduationCap className="h-4 w-4" />
+      <SidebarHeader className="h-16 justify-center border-b border-sidebar-border px-4 py-0">
+        <Link to="/dashboard" className="flex items-center gap-3 font-display">
+          <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-blue-600 to-sky-400 text-white shadow-md shadow-blue-600/30">
+            <GraduationCap className="h-[18px] w-[18px]" />
           </span>
-          {!collapsed && <span>CampOne</span>}
+          {!collapsed && (
+            <span className="text-xl font-extrabold tracking-tight">
+              Camp<span className="text-primary">One</span>
+            </span>
+          )}
         </Link>
       </SidebarHeader>
-      <SidebarContent>
+      <SidebarContent className="px-1 py-2">
         <SidebarGroup>
-          {!collapsed && <SidebarGroupLabel>Academic</SidebarGroupLabel>}
+          {!collapsed && <SidebarGroupLabel className={groupLabel}>Academic</SidebarGroupLabel>}
           <SidebarGroupContent>
             <SidebarMenu>{renderItems(primary)}</SidebarMenu>
           </SidebarGroupContent>
         </SidebarGroup>
         <SidebarGroup>
-          {!collapsed && <SidebarGroupLabel>Community</SidebarGroupLabel>}
+          {!collapsed && <SidebarGroupLabel className={groupLabel}>Community</SidebarGroupLabel>}
           <SidebarGroupContent>
             <SidebarMenu>{renderItems(community)}</SidebarMenu>
           </SidebarGroupContent>
         </SidebarGroup>
         <SidebarGroup>
-          {!collapsed && <SidebarGroupLabel>Account</SidebarGroupLabel>}
+          {!collapsed && <SidebarGroupLabel className={groupLabel}>Account</SidebarGroupLabel>}
           <SidebarGroupContent>
             <SidebarMenu>
               <SidebarMenuItem>
-                <SidebarMenuButton asChild isActive={pathname.startsWith("/profile")}>
-                  <Link to="/profile" className="flex items-center gap-2">
-                    <User className="h-4 w-4" />
+                <SidebarMenuButton asChild isActive={pathname.startsWith("/profile")} className={navBtn}>
+                  <Link to="/profile" className="flex items-center gap-3">
+                    <User className="h-[18px] w-[18px]" />
                     {!collapsed && <span>Profile</span>}
                   </Link>
                 </SidebarMenuButton>
               </SidebarMenuItem>
               {data?.isAdmin && (
                 <SidebarMenuItem>
-                  <SidebarMenuButton asChild isActive={pathname.startsWith("/admin")}>
-                    <Link to="/admin" className="flex items-center gap-2">
-                      <Shield className="h-4 w-4" />
+                  <SidebarMenuButton asChild isActive={pathname.startsWith("/admin")} className={navBtn}>
+                    <Link to="/admin" className="flex items-center gap-3">
+                      <Shield className="h-[18px] w-[18px]" />
                       {!collapsed && <span>Admin</span>}
+                    </Link>
+                  </SidebarMenuButton>
+                </SidebarMenuItem>
+              )}
+              {data?.isAdmin && (
+                <SidebarMenuItem>
+                  <SidebarMenuButton asChild isActive={pathname.startsWith("/admin/club-verification")} className={navBtn}>
+                    <Link to="/admin/club-verification" className="flex items-center gap-3">
+                      <Shield className="h-[18px] w-[18px]" />
+                      {!collapsed && <span>Club verification</span>}
                     </Link>
                   </SidebarMenuButton>
                 </SidebarMenuItem>
@@ -133,11 +162,14 @@ export function AppSidebar() {
           </SidebarGroupContent>
         </SidebarGroup>
       </SidebarContent>
-      <SidebarFooter className="p-2">
+      <SidebarFooter className="border-t border-sidebar-border p-2">
         <SidebarMenu>
           <SidebarMenuItem>
-            <SidebarMenuButton onClick={signOut}>
-              <LogOut className="h-4 w-4" />
+            <SidebarMenuButton
+              onClick={signOut}
+              className="h-10 gap-3 rounded-xl px-3 font-medium text-muted-foreground transition-colors hover:bg-destructive/10 hover:text-destructive"
+            >
+              <LogOut className="h-[18px] w-[18px]" />
               {!collapsed && <span>Sign out</span>}
             </SidebarMenuButton>
           </SidebarMenuItem>
