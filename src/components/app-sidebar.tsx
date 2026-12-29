@@ -73,7 +73,7 @@ const groupLabel =
   "font-mono text-[11px] font-medium uppercase tracking-[0.12em] text-muted-foreground/80";
 
 export function AppSidebar() {
-  const { state } = useSidebar();
+  const { state, isMobile, setOpenMobile } = useSidebar();
   const collapsed = state === "collapsed";
   const pathname = useRouterState({ select: (r) => r.location.pathname });
   const { data } = useProfile();
@@ -93,7 +93,13 @@ export function AppSidebar() {
       return (
         <SidebarMenuItem key={item.url}>
           <SidebarMenuButton asChild isActive={active} className={navBtn}>
-            <Link to={item.url} className="flex items-center gap-3">
+            <Link
+              to={item.url}
+              className="flex items-center gap-3"
+              onClick={() => {
+                if (isMobile) setOpenMobile(false);
+              }}
+            >
               <item.icon className="h-[18px] w-[18px]" />
               {!collapsed && <span>{item.title}</span>}
             </Link>
@@ -135,7 +141,13 @@ export function AppSidebar() {
             <SidebarMenu>
               <SidebarMenuItem>
                 <SidebarMenuButton asChild isActive={pathname.startsWith("/profile")} className={navBtn}>
-                  <Link to="/profile" className="flex items-center gap-3">
+                  <Link
+                    to="/profile"
+                    className="flex items-center gap-3"
+                    onClick={() => {
+                      if (isMobile) setOpenMobile(false);
+                    }}
+                  >
                     <User className="h-[18px] w-[18px]" />
                     {!collapsed && <span>Profile</span>}
                   </Link>
@@ -144,7 +156,13 @@ export function AppSidebar() {
               {data?.isAdmin && (
                 <SidebarMenuItem>
                   <SidebarMenuButton asChild isActive={pathname.startsWith("/admin")} className={navBtn}>
-                    <Link to="/admin" className="flex items-center gap-3">
+                    <Link
+                      to="/admin"
+                      className="flex items-center gap-3"
+                      onClick={() => {
+                        if (isMobile) setOpenMobile(false);
+                      }}
+                    >
                       <Shield className="h-[18px] w-[18px]" />
                       {!collapsed && <span>Admin</span>}
                     </Link>
@@ -154,7 +172,13 @@ export function AppSidebar() {
               {data?.isAdmin && (
                 <SidebarMenuItem>
                   <SidebarMenuButton asChild isActive={pathname.startsWith("/admin/club-verification")} className={navBtn}>
-                    <Link to="/admin/club-verification" className="flex items-center gap-3">
+                    <Link
+                      to="/admin/club-verification"
+                      className="flex items-center gap-3"
+                      onClick={() => {
+                        if (isMobile) setOpenMobile(false);
+                      }}
+                    >
                       <Shield className="h-[18px] w-[18px]" />
                       {!collapsed && <span>Club verification</span>}
                     </Link>

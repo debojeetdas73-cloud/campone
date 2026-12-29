@@ -46,7 +46,7 @@ function Landing() {
     <div className="min-h-screen bg-background">
       {/* Nav */}
       <header className="border-b border-border/60 bg-background/80 backdrop-blur sticky top-0 z-40">
-        <div className="mx-auto max-w-6xl px-6 h-16 flex items-center justify-between">
+        <div className="mx-auto max-w-6xl px-4 sm:px-6 h-16 flex items-center justify-between">
           <Link to="/" className="flex items-center gap-2 font-display text-lg font-semibold">
             <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-primary text-primary-foreground">
               <GraduationCap className="h-4 w-4" />
@@ -58,7 +58,7 @@ function Landing() {
             <a href="#how" className="hover:text-foreground">How it works</a>
             <Link to="/business-hub" className="hover:text-foreground">Business Hub</Link>
           </nav>
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-1 sm:gap-2">
             <Button asChild variant="ghost" size="sm">
               <Link to="/auth">Sign in</Link>
             </Button>
@@ -72,21 +72,21 @@ function Landing() {
       {/* Hero */}
       <section className="relative overflow-hidden">
         <div className="absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_top,theme(colors.blue.100/50),transparent_60%)]" />
-        <div className="mx-auto max-w-6xl px-6 pt-24 pb-20 text-center">
+        <div className="mx-auto max-w-6xl px-4 pt-16 pb-14 text-center sm:px-6 sm:pt-24 sm:pb-20">
           <div className="inline-flex items-center gap-2 rounded-full border border-border bg-card px-3 py-1 text-xs text-muted-foreground">
             <span className="h-1.5 w-1.5 rounded-full bg-primary" /> Built for Indian universities
           </div>
-          <h1 className="mt-6 font-display text-5xl md:text-6xl font-semibold tracking-tight text-foreground max-w-3xl mx-auto">
+          <h1 className="mt-6 font-display text-4xl sm:text-5xl md:text-6xl font-semibold tracking-tight text-foreground max-w-3xl mx-auto">
             Your university, all in one calm place.
           </h1>
-          <p className="mt-6 text-lg text-muted-foreground max-w-2xl mx-auto">
+          <p className="mt-6 text-base sm:text-lg text-muted-foreground max-w-2xl mx-auto">
             Notes, PYQs, exam routines and a CGPA calculator — organized by university, department and semester. Nothing from other campuses ever bleeds in.
           </p>
-          <div className="mt-8 flex items-center justify-center gap-3">
-            <Button asChild size="lg">
+          <div className="mt-8 flex flex-col items-stretch justify-center gap-3 sm:flex-row sm:items-center">
+            <Button asChild size="lg" className="w-full sm:w-auto">
               <Link to="/auth" search={{ mode: "signup" }}>Get started free</Link>
             </Button>
-            <Button asChild size="lg" variant="outline">
+            <Button asChild size="lg" variant="outline" className="w-full sm:w-auto">
               <Link to="/auth">I already have an account</Link>
             </Button>
           </div>
@@ -94,7 +94,7 @@ function Landing() {
       </section>
 
       {/* Features */}
-      <section id="features" className="mx-auto max-w-6xl px-6 py-20">
+      <section id="features" className="mx-auto max-w-6xl px-4 py-14 sm:px-6 sm:py-20">
         <h2 className="font-display text-3xl font-semibold text-center">Everything you actually use.</h2>
         <p className="mt-3 text-center text-muted-foreground max-w-xl mx-auto">
           Ten focused modules — starting with the essentials.
@@ -117,7 +117,7 @@ function Landing() {
 
       {/* How */}
       <section id="how" className="border-t border-border/60 bg-secondary/40">
-        <div className="mx-auto max-w-6xl px-6 py-20 grid md:grid-cols-3 gap-8">
+        <div className="mx-auto max-w-6xl px-4 py-14 grid gap-6 sm:px-6 sm:py-20 md:grid-cols-3 md:gap-8">
           {[
             { n: "1", t: "Sign in", d: "Email and password — one minute." },
             { n: "2", t: "Pick your university, department, semester", d: "This locks your data to your campus only." },
@@ -135,7 +135,7 @@ function Landing() {
       </section>
 
       <footer className="border-t border-border/60">
-        <div className="mx-auto max-w-6xl px-6 h-16 flex items-center justify-between text-sm text-muted-foreground">
+        <div className="mx-auto max-w-6xl min-h-16 px-4 py-4 flex flex-col items-center justify-between gap-3 text-sm text-muted-foreground sm:h-16 sm:flex-row sm:gap-0 sm:px-6 sm:py-0">
           <div>© {new Date().getFullYear()} CampOne</div>
           <div className="flex gap-6">
             <a href="#features" className="hover:text-foreground">Features</a>

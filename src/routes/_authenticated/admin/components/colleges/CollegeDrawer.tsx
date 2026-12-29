@@ -41,7 +41,7 @@ export default function CollegeDrawer({
     >
       <SheetContent
         side="right"
-        className="w-[700px] sm:max-w-[700px] p-0"
+        className="w-full p-0 sm:w-[700px] sm:max-w-[700px]"
       >
         <div className="h-full overflow-y-auto">
 
@@ -49,7 +49,7 @@ export default function CollegeDrawer({
             college={college}
           />
 
-          <div className="space-y-8 p-6">
+          <div className="space-y-8 p-4 sm:p-6">
 
             <CollegeOverview
               college={college}

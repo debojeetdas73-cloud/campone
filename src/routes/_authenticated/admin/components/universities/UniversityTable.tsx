@@ -99,9 +99,9 @@ export default function UniversityTable({
   }
 
   return (
-    <div className="rounded-lg border">
+    <div className="overflow-x-auto rounded-lg border">
 
-      <table className="w-full">
+      <table className="w-full min-w-[640px]">
 
         <thead>
 

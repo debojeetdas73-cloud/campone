@@ -76,6 +76,14 @@ export function GlobalSearch() {
         <span className="flex-1 text-left">Search everything…</span>
         <kbd className="ml-auto text-[10px] rounded bg-muted px-1.5 py-0.5">⌘K</kbd>
       </button>
+      <button
+        type="button"
+        onClick={() => setOpen(true)}
+        aria-label="Search"
+        className="inline-flex h-9 w-9 items-center justify-center rounded-md border border-border bg-background text-muted-foreground transition hover:border-primary/40 md:hidden"
+      >
+        <Search className="h-4 w-4" />
+      </button>
       <CommandDialog open={open} onOpenChange={setOpen}>
         <CommandInput placeholder="Search notes, PYQs, projects, internships…" value={q} onValueChange={setQ} />
         <CommandList>

@@ -121,26 +121,28 @@ const SubjectReport = forwardRef<HTMLDivElement, Props>(
                                 <Card key={department.id}>
                                     <CardContent className="py-4">
                                         <h3 className="mb-3 text-base font-semibold">{department.name}</h3>
-                                        <table>
-                                            <thead>
-                                                <tr>
-                                                    <th style={{ width: "40%" }}>Subject</th>
-                                                    <th style={{ width: "20%" }}>Code</th>
-                                                    <th style={{ width: "20%" }}>Semester</th>
-                                                    <th style={{ width: "20%" }}>Department</th>
-                                                </tr>
-                                            </thead>
-                                            <tbody>
-                                                {department.subjects.map((subject) => (
-                                                    <tr key={subject.id}>
-                                                        <td>{subject.name}</td>
-                                                        <td>{subject.code ?? "—"}</td>
-                                                        <td>{subject.semester ? `Sem ${subject.semester.number}` : "—"}</td>
-                                                        <td>{department.name}</td>
+                                        <div className="overflow-x-auto">
+                                            <table className="min-w-[560px]">
+                                                <thead>
+                                                    <tr>
+                                                        <th style={{ width: "40%" }}>Subject</th>
+                                                        <th style={{ width: "20%" }}>Code</th>
+                                                        <th style={{ width: "20%" }}>Semester</th>
+                                                        <th style={{ width: "20%" }}>Department</th>
                                                     </tr>
-                                                ))}
-                                            </tbody>
-                                        </table>
+                                                </thead>
+                                                <tbody>
+                                                    {department.subjects.map((subject) => (
+                                                        <tr key={subject.id}>
+                                                            <td>{subject.name}</td>
+                                                            <td>{subject.code ?? "—"}</td>
+                                                            <td>{subject.semester ? `Sem ${subject.semester.number}` : "—"}</td>
+                                                            <td>{department.name}</td>
+                                                        </tr>
+                                                    ))}
+                                                </tbody>
+                                            </table>
+                                        </div>
                                     </CardContent>
                                 </Card>
                             ))}

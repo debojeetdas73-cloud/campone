@@ -105,7 +105,7 @@ export default function UniversityDrawer({
 
     return (
         <Sheet open={open} onOpenChange={onOpenChange}>
-            <SheetContent className="w-[520px] sm:max-w-[520px] overflow-y-auto">
+            <SheetContent className="w-full overflow-y-auto sm:w-[520px] sm:max-w-[520px]">
 
                 <SheetHeader>
 

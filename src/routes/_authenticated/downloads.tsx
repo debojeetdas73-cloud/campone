@@ -58,7 +58,7 @@ function DownloadsPage() {
 
   return (
     <AppShell title="Downloads">
-      <div className="p-6 md:p-8 max-w-5xl mx-auto space-y-6">
+      <div className="p-4 sm:p-6 md:p-8 max-w-5xl mx-auto space-y-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <h1 className="font-display text-2xl font-semibold">My Downloads</h1>
