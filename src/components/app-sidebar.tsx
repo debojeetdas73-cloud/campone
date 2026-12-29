@@ -28,6 +28,7 @@ import {
   ShoppingBag,
   Search,
   Download,
+  AlertTriangle,
   Sparkles,
   Link as LinkIcon,
   Megaphone,
