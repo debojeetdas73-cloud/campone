@@ -14,6 +14,7 @@ import InstitutionLinks from "./components/InstitutionLinks";
 import Moderation from "./components/Moderation";
 import Dashboard from "./components/Dashboard";
 import BusinessHubAdmin from "@/components/admin/BusinessHubAdmin";
+import InternshipManagement from "@/components/admin/InternshipManagement";
 import { useAdminNavigationStore } from "@/store/adminNavigationStore";
 import { useProfile } from "@/hooks/use-profile";
 
@@ -36,7 +37,12 @@ function AdminV2() {
     }
   }, [activeMetadataTab, isCollegeAdmin, isSiteAdmin, setMetadataTab]);
   useEffect(() => {
-    if (!isSiteAdmin && activeMainTab === "business-hub") setMainTab("dashboard");
+    if (
+      !isSiteAdmin &&
+      (activeMainTab === "business-hub" || activeMainTab === "internship-management")
+    ) {
+      setMainTab("dashboard");
+    }
   }, [activeMainTab, isSiteAdmin, setMainTab]);
   if (isLoading) {
     return (
@@ -69,6 +75,7 @@ function AdminV2() {
 
             <TabsTrigger value="moderation">Moderation</TabsTrigger>
             {isSiteAdmin && <TabsTrigger value="business-hub">Business Hub</TabsTrigger>}
+            {isSiteAdmin && <TabsTrigger value="internship-management">Internships</TabsTrigger>}
           </TabsList>
 
           <TabsContent value="dashboard">
@@ -134,6 +141,12 @@ function AdminV2() {
           {isSiteAdmin && (
             <TabsContent value="business-hub">
               <BusinessHubAdmin />
+            </TabsContent>
+          )}
+
+          {isSiteAdmin && (
+            <TabsContent value="internship-management">
+              <InternshipManagement />
             </TabsContent>
           )}
         </Tabs>

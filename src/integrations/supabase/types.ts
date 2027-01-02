@@ -6,6 +6,107 @@ export type Json =
   | { [key: string]: Json | undefined }
   | Json[]
 
+type InternshipListingRow = {
+  id: string
+  source_id: string | null
+  external_id: string | null
+  dedup_fingerprint: string | null
+  company: string | null
+  apply_url: string | null
+  deadline: string | null
+  academic_streams: string[] | null
+  skills: string[] | null
+  title: string
+  organisation_name: string | null
+  organisation_logo: string | null
+  description: string | null
+  category: string | null
+  internship_type: string | null
+  eligible_streams: string[]
+  eligible_courses: string[]
+  eligible_years: string[]
+  required_skills: string[]
+  location: string | null
+  city: string | null
+  state: string | null
+  country: string
+  work_mode: string | null
+  duration: string | null
+  stipend_amount: number | null
+  stipend_type: string
+  positions: number | null
+  eligibility: string | null
+  application_url: string | null
+  source_url: string
+  published_at: string | null
+  application_deadline: string | null
+  verification_status: string
+  verified_by: string | null
+  verified_at: string | null
+  contact_information: string | null
+  admin_notes: string | null
+  status: string
+  created_by: string | null
+  search_document: string
+  search_document_vector: string
+  created_at: string
+  updated_at: string
+}
+
+type InternshipSourceRow = {
+  id: string
+  name: string
+  description: string | null
+  website_url: string
+  internship_url: string | null
+  logo_url: string | null
+  category: string
+  country: string
+  state: string | null
+  location: string | null
+  verification_status: string
+  last_checked_at: string | null
+  is_active: boolean
+  created_by: string | null
+  created_at: string
+  updated_at: string
+  integration_type: string
+  source_category: string
+  sync_status: string
+  last_synced_at: string | null
+  last_successful_sync_at: string | null
+  last_error: string | null
+}
+
+type ApprenticeshipListingRow = {
+  id: string
+  source_id: string | null
+  title: string
+  organisation_name: string
+  organisation_logo: string | null
+  description: string
+  location: string | null
+  city: string | null
+  state: string | null
+  country: string
+  eligible_streams: string[]
+  required_skills: string[]
+  eligibility: string | null
+  duration: string | null
+  stipend_amount: number | null
+  application_url: string
+  source_url: string
+  application_deadline: string
+  verification_status: string
+  verified_by: string | null
+  verified_at: string | null
+  status: string
+  published_at: string | null
+  created_by: string | null
+  created_at: string
+  updated_at: string
+}
+
 export type Database = {
   // Allows to automatically instantiate createClient with right options
   // instead of createClient<Database, { PostgrestVersion: 'XX' }>(URL, KEY)
@@ -659,6 +760,126 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      internship_listings: {
+        Row: InternshipListingRow
+        Insert: Omit<
+          Partial<InternshipListingRow>,
+          | "title"
+          | "organisation_name"
+          | "description"
+          | "category"
+          | "application_url"
+          | "source_url"
+          | "application_deadline"
+        > & {
+          title: string
+          organisation_name: string
+          description: string
+          category: string
+          application_url: string
+          source_url: string
+          application_deadline: string
+        }
+        Update: Partial<InternshipListingRow>
+        Relationships: [
+          {
+            foreignKeyName: "internship_listings_source_id_fkey"
+            columns: ["source_id"]
+            isOneToOne: false
+            referencedRelation: "internship_sources"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      internship_sources: {
+        Row: InternshipSourceRow
+        Insert: Omit<Partial<InternshipSourceRow>, "name" | "website_url"> & {
+          name: string
+          website_url: string
+        }
+        Update: Partial<InternshipSourceRow>
+        Relationships: []
+      }
+      apprenticeship_listings: {
+        Row: ApprenticeshipListingRow
+        Insert: Omit<
+          Partial<ApprenticeshipListingRow>,
+          | "title"
+          | "organisation_name"
+          | "description"
+          | "application_url"
+          | "source_url"
+          | "application_deadline"
+        > & {
+          title: string
+          organisation_name: string
+          description: string
+          application_url: string
+          source_url: string
+          application_deadline: string
+        }
+        Update: Partial<ApprenticeshipListingRow>
+        Relationships: [
+          {
+            foreignKeyName: "apprenticeship_listings_source_id_fkey"
+            columns: ["source_id"]
+            isOneToOne: false
+            referencedRelation: "internship_sources"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      internship_admin_activity: {
+        Row: {
+          id: string
+          admin_user_id: string | null
+          action: string
+          entity_type: string
+          entity_id: string | null
+          listing_id: string | null
+          details: Json
+          created_at: string
+        }
+        Insert: {
+          id?: string
+          admin_user_id?: string | null
+          action: string
+          entity_type: string
+          entity_id?: string | null
+          listing_id?: string | null
+          details?: Json
+          created_at?: string
+        }
+        Update: {
+          id?: string
+          admin_user_id?: string | null
+          action?: string
+          entity_type?: string
+          entity_id?: string | null
+          listing_id?: string | null
+          details?: Json
+          created_at?: string
+        }
+        Relationships: []
+      }
+      internship_cleanup_runs: {
+        Row: {
+          id: string
+          deleted_count: number
+          executed_at: string
+        }
+        Insert: {
+          id?: string
+          deleted_count?: number
+          executed_at?: string
+        }
+        Update: {
+          id?: string
+          deleted_count?: number
+          executed_at?: string
+        }
+        Relationships: []
       }
       lost_found: {
         Row: {
@@ -1475,6 +1696,23 @@ export type Database = {
           _user_id: string
         }
         Returns: boolean
+      }
+      search_managed_internships: {
+        Args: {
+          p_search?: string | null
+          p_category?: string | null
+          p_stream?: string | null
+          p_location?: string | null
+          p_state?: string | null
+          p_city?: string | null
+          p_work_mode?: string | null
+          p_stipend_type?: string | null
+          p_min_stipend?: number | null
+          p_max_stipend?: number | null
+          p_duration?: string | null
+          p_deadline_within_days?: number | null
+        }
+        Returns: InternshipListingRow[]
       }
     }
     Enums: {

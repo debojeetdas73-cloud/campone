@@ -10,7 +10,7 @@ import { Label } from "@/components/ui/label";
 import { Card, CardContent } from "@/components/ui/card";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { CalendarDays, ChevronLeft, ChevronRight, Clock, FileText, Loader2, Plus, Trash2, Upload, X } from "lucide-react";
+import { CalendarDays, ChevronLeft, ChevronRight, Clock, FileText, Loader2, Pencil, Plus, Trash2, Upload, X } from "lucide-react";
 import { toast } from "sonner";
 
 export const Route = createFileRoute("/_authenticated/exam-routine")({
@@ -45,9 +45,15 @@ function ExamRoutinePage() {
   const { data: p } = useProfile();
   const qc = useQueryClient();
   const [open, setOpen] = useState(false);
+  const [editing, setEditing] = useState<Routine | null>(null);
   const [deptId, setDeptId] = useState<string | undefined>(undefined);
   const [weekStart, setWeekStart] = useState(() => startOfWeek(new Date()));
   const [selDay, setSelDay] = useState(() => toIso(new Date())); // mobile: selected day
+  const refreshRoutineData = () => Promise.all([
+    qc.invalidateQueries({ queryKey: ["exam-routines"] }),
+    qc.invalidateQueries({ queryKey: ["dashboard-counts"] }),
+    qc.invalidateQueries({ queryKey: ["dashboard-extras"] }),
+  ]);
 
   const deptsQ = useQuery({
     queryKey: [
@@ -118,7 +124,10 @@ function ExamRoutinePage() {
       if (error) throw error;
       if (doc) await supabase.storage.from("exam-docs").remove([doc]); // best-effort cleanup
     },
-    onSuccess: () => { toast.success("Deleted"); qc.invalidateQueries({ queryKey: ["exam-routines"] }); },
+    onSuccess: () => {
+      toast.success("Deleted");
+      void refreshRoutineData();
+    },
     onError: (e) => toast.error((e as Error).message),
   });
 
@@ -181,19 +190,31 @@ function ExamRoutinePage() {
                 </SelectContent>
               </Select>
             )}
-            <Dialog open={open} onOpenChange={setOpen}>
+            <Dialog open={open} onOpenChange={(nextOpen) => {
+              setOpen(nextOpen);
+              if (!nextOpen) setEditing(null);
+            }}>
               <DialogTrigger asChild>
-                <Button className="h-10 rounded-xl px-4 font-semibold shadow-md shadow-primary/25 max-sm:fixed max-sm:bottom-5 max-sm:right-4 max-sm:z-30 max-sm:h-12 max-sm:rounded-full max-sm:px-5 max-sm:shadow-lg">
+                <Button onClick={() => setEditing(null)} className="h-10 rounded-xl px-4 font-semibold shadow-md shadow-primary/25 max-sm:fixed max-sm:bottom-5 max-sm:right-4 max-sm:z-30 max-sm:h-12 max-sm:rounded-full max-sm:px-5 max-sm:shadow-lg">
                   <Plus className="h-4 w-4 mr-1.5" />Add routine
                 </Button>
               </DialogTrigger>
               {/* centered modal on desktop, bottom sheet on phones */}
               <DialogContent className="sm:max-w-2xl rounded-2xl p-0 gap-0 max-h-[92dvh] flex flex-col overflow-hidden max-sm:top-auto max-sm:bottom-0 max-sm:translate-y-0 max-sm:max-w-none max-sm:w-full max-sm:rounded-b-none max-sm:data-[state=open]:slide-in-from-bottom">
                 <DialogHeader className="px-5 pt-5 pb-2 text-left">
-                  <DialogTitle className="font-display text-xl">New exam routine</DialogTitle>
-                  <DialogDescription>Fill this in once — we'll put every exam on your calendar.</DialogDescription>
+                  <DialogTitle className="font-display text-xl">{editing ? "Edit exam routine" : "New exam routine"}</DialogTitle>
+                  <DialogDescription>{editing ? "Update the routine details and exams." : "Fill this in once — we'll put every exam on your calendar."}</DialogDescription>
                 </DialogHeader>
-                <AddRoutineForm onDone={(first) => { setOpen(false); qc.invalidateQueries({ queryKey: ["exam-routines"] }); if (first) jumpTo(first); }} />
+                <AddRoutineForm
+                  key={editing?.id ?? "new"}
+                  existing={editing ?? undefined}
+                  onDone={(first) => {
+                    setOpen(false);
+                    setEditing(null);
+                    void refreshRoutineData();
+                    if (first) jumpTo(first);
+                  }}
+                />
               </DialogContent>
             </Dialog>
           </div>
@@ -336,7 +357,16 @@ function ExamRoutinePage() {
                 ) : (
                   <ul className="space-y-3">
                     {listQ.data?.map((r) => {
-                      const canEdit = r.department_id === p?.profile?.department_id || p?.isAdmin;
+                      const canEdit =
+                        r.uploader_id === p?.profile?.user_id ||
+                        p?.roles.includes("admin") ||
+                        p?.scopedRoles.some((role) =>
+                          (role.role === "dept_moderator" &&
+                            role.university_id === r.university_id &&
+                            role.department_id === r.department_id) ||
+                          (role.role === "university_admin" &&
+                            role.university_id === r.university_id)
+                        );
                       const rows = ((r.payload as ExamRow[] | null) ?? []).slice().sort((a, b) => `${a.date} ${a.time}`.localeCompare(`${b.date} ${b.time}`));
                       const from = r.start_date ?? rows[0]?.date;
                       const to = r.end_date ?? rows[rows.length - 1]?.date;
@@ -348,9 +378,14 @@ function ExamRoutinePage() {
                               <div className="text-[11px] text-muted-foreground">{from ?? "—"} → {to ?? "—"} · {rows.length} exam{rows.length === 1 ? "" : "s"}</div>
                             </button>
                             {canEdit && (
-                              <Button size="icon" variant="ghost" className="h-7 w-7 text-destructive hover:bg-destructive/10" onClick={() => del.mutate(r.id)} aria-label="Delete routine">
-                                <Trash2 className="h-3.5 w-3.5" />
-                              </Button>
+                              <>
+                                <Button size="icon" variant="ghost" className="h-7 w-7" onClick={() => { setEditing(r); setOpen(true); }} aria-label="Edit routine">
+                                  <Pencil className="h-3.5 w-3.5" />
+                                </Button>
+                                <Button size="icon" variant="ghost" className="h-7 w-7 text-destructive hover:bg-destructive/10" onClick={() => del.mutate(r.id)} aria-label="Delete routine">
+                                  <Trash2 className="h-3.5 w-3.5" />
+                                </Button>
+                              </>
                             )}
                           </div>
                           {r.document_path && (
@@ -390,12 +425,17 @@ function ExamRoutinePage() {
 
 const QUICK_TITLES = ["Term Test", "Midterm", "Final Exam", "Class Test"];
 
-function AddRoutineForm({ onDone }: { onDone: (firstDate?: string) => void }) {
+function AddRoutineForm({ onDone, existing }: { onDone: (firstDate?: string) => void; existing?: Routine }) {
   const { data: p } = useProfile();
-  const [title, setTitle] = useState("");
-  const [start, setStart] = useState("");
-  const [end, setEnd] = useState("");
-  const [rows, setRows] = useState<ExamRow[]>([{ subject: "", date: toIso(addDays(new Date(), 1)), time: "10:00" }]);
+  const [title, setTitle] = useState(existing?.title ?? "");
+  const [start, setStart] = useState(existing?.start_date ?? "");
+  const [end, setEnd] = useState(existing?.end_date ?? "");
+  const [rows, setRows] = useState<ExamRow[]>(() => {
+    const savedRows = Array.isArray(existing?.payload) ? existing.payload as ExamRow[] : [];
+    return savedRows.length
+      ? savedRows
+      : [{ subject: "", date: toIso(addDays(new Date(), 1)), time: "10:00" }];
+  });
   const [file, setFile] = useState<File | null>(null);
   const [busy, setBusy] = useState(false);
 
@@ -417,28 +457,33 @@ function AddRoutineForm({ onDone }: { onDone: (firstDate?: string) => void }) {
     try {
       const payload = rows.filter((r) => r.subject);
       let document_path: string | null = null;
-      if (file) {
+      if (!existing && file) {
         const ext = file.name.split(".").pop();
         document_path = `${p.profile.user_id}/${crypto.randomUUID()}.${ext}`;
         const { error: upErr } = await supabase.storage.from("exam-docs").upload(document_path, file);
         if (upErr) throw upErr;
       }
-      const { error } = await supabase.from("exam_routines").insert({
-        uploader_id: p.profile.user_id,
-        university_id: p.profile.university_id!,
-        college_id: p.profile.college_id,
-        department_id: p.profile.department_id!,
-        semester_id: p.profile.semester_id,
+      const routineValues = {
         title,
         // start/end are optional — if left empty we use the first/last exam date
         start_date: start || dates[0] || null,
         end_date: end || dates[dates.length - 1] || null,
         payload,
-        document_path,
-        document_name: file?.name ?? null,
-      });
+      };
+      const { error } = existing
+        ? await supabase.from("exam_routines").update(routineValues).eq("id", existing.id)
+        : await supabase.from("exam_routines").insert({
+          uploader_id: p.profile.user_id,
+          university_id: p.profile.university_id!,
+          college_id: p.profile.college_id,
+          department_id: p.profile.department_id!,
+          semester_id: p.profile.semester_id,
+          ...routineValues,
+          document_path,
+          document_name: file?.name ?? null,
+        });
       if (error) throw error;
-      toast.success("Saved — exams added to your calendar");
+      toast.success(existing ? "Routine updated" : "Saved — exams added to your calendar");
       onDone(dates[0]);
     } catch (err) { toast.error((err as Error).message); } finally { setBusy(false); }
   }
@@ -492,7 +537,7 @@ function AddRoutineForm({ onDone }: { onDone: (firstDate?: string) => void }) {
           </Button>
         </div>
 
-        <div>
+        {!existing && <div>
           <Step n={3} hint="optional">Routine document</Step>
           <label className="flex cursor-pointer items-center gap-3 rounded-xl border border-dashed border-border bg-muted/40 p-3 transition-colors hover:border-primary hover:bg-primary/5">
             <span className="grid h-10 w-10 shrink-0 place-items-center rounded-lg bg-primary/10 text-primary"><Upload className="h-4 w-4" /></span>
@@ -514,7 +559,12 @@ function AddRoutineForm({ onDone }: { onDone: (firstDate?: string) => void }) {
                 setFile(f);
               }} />
           </label>
-        </div>
+        </div>}
+        {existing?.document_name && (
+          <p className="text-xs text-muted-foreground">
+            Attached document “{existing.document_name}” will be kept when you save.
+          </p>
+        )}
 
         <div>
           <Step n={4} hint="optional">Routine period</Step>
@@ -533,7 +583,7 @@ function AddRoutineForm({ onDone }: { onDone: (firstDate?: string) => void }) {
             : "Add at least one exam"}
         </div>
         <Button type="submit" disabled={busy || !valid} className="h-11 rounded-xl px-6 font-semibold max-sm:flex-1">
-          {busy && <Loader2 className="h-4 w-4 mr-2 animate-spin" />}Save routine
+          {busy && <Loader2 className="h-4 w-4 mr-2 animate-spin" />}{existing ? "Update routine" : "Save routine"}
         </Button>
       </div>
     </form>
