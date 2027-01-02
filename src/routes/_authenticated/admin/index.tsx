@@ -62,20 +62,63 @@ function AdminV2() {
 
   return (
     <AppShell title="Admin">
-      <div className="p-8">
-        <Tabs value={activeMainTab} onValueChange={setMainTab}>
-          <TabsList>
-            <TabsTrigger value="dashboard">Dashboard</TabsTrigger>
+      <div className="min-w-0 p-3 sm:p-5 lg:p-8">
+        <Tabs value={activeMainTab} onValueChange={setMainTab} className="min-w-0">
+          <TabsList className="grid h-auto w-full grid-cols-2 gap-1 p-1 sm:grid-cols-3 lg:grid-cols-4 2xl:grid-cols-7">
+            <TabsTrigger
+              className="min-w-0 whitespace-normal px-2 py-2 text-xs sm:text-sm"
+              value="dashboard"
+            >
+              Dashboard
+            </TabsTrigger>
 
-            {canUseMetadata && <TabsTrigger value="metadata">Metadata</TabsTrigger>}
+            {canUseMetadata && (
+              <TabsTrigger
+                className="min-w-0 whitespace-normal px-2 py-2 text-xs sm:text-sm"
+                value="metadata"
+              >
+                Metadata
+              </TabsTrigger>
+            )}
 
-            {(isSiteAdmin || isCollegeAdmin) && <TabsTrigger value="roles">Roles</TabsTrigger>}
+            {(isSiteAdmin || isCollegeAdmin) && (
+              <TabsTrigger
+                className="min-w-0 whitespace-normal px-2 py-2 text-xs sm:text-sm"
+                value="roles"
+              >
+                Roles
+              </TabsTrigger>
+            )}
 
-            <TabsTrigger value="links">Institution Links</TabsTrigger>
+            <TabsTrigger
+              className="min-w-0 whitespace-normal px-2 py-2 text-xs sm:text-sm"
+              value="links"
+            >
+              Institution Links
+            </TabsTrigger>
 
-            <TabsTrigger value="moderation">Moderation</TabsTrigger>
-            {isSiteAdmin && <TabsTrigger value="business-hub">Business Hub</TabsTrigger>}
-            {isSiteAdmin && <TabsTrigger value="internship-management">Internships</TabsTrigger>}
+            <TabsTrigger
+              className="min-w-0 whitespace-normal px-2 py-2 text-xs sm:text-sm"
+              value="moderation"
+            >
+              Moderation
+            </TabsTrigger>
+            {isSiteAdmin && (
+              <TabsTrigger
+                className="min-w-0 whitespace-normal px-2 py-2 text-xs sm:text-sm"
+                value="business-hub"
+              >
+                Business Hub
+              </TabsTrigger>
+            )}
+            {isSiteAdmin && (
+              <TabsTrigger
+                className="min-w-0 whitespace-normal px-2 py-2 text-xs sm:text-sm"
+                value="internship-management"
+              >
+                Internships
+              </TabsTrigger>
+            )}
           </TabsList>
 
           <TabsContent value="dashboard">
@@ -83,19 +126,53 @@ function AdminV2() {
           </TabsContent>
 
           <TabsContent value="metadata">
-            <Tabs value={activeMetadataTab} onValueChange={setMetadataTab}>
-              <TabsList>
-                {isSiteAdmin && <TabsTrigger value="universities">Universities</TabsTrigger>}
+            <Tabs value={activeMetadataTab} onValueChange={setMetadataTab} className="min-w-0">
+              <TabsList className="grid h-auto w-full grid-cols-2 gap-1 p-1 sm:grid-cols-3 lg:grid-cols-6">
+                {isSiteAdmin && (
+                  <TabsTrigger
+                    className="min-w-0 whitespace-normal px-2 py-2 text-xs sm:text-sm"
+                    value="universities"
+                  >
+                    Universities
+                  </TabsTrigger>
+                )}
 
-                {isSiteAdmin && <TabsTrigger value="colleges">Colleges</TabsTrigger>}
+                {isSiteAdmin && (
+                  <TabsTrigger
+                    className="min-w-0 whitespace-normal px-2 py-2 text-xs sm:text-sm"
+                    value="colleges"
+                  >
+                    Colleges
+                  </TabsTrigger>
+                )}
 
-                <TabsTrigger value="departments">Departments</TabsTrigger>
+                <TabsTrigger
+                  className="min-w-0 whitespace-normal px-2 py-2 text-xs sm:text-sm"
+                  value="departments"
+                >
+                  Departments
+                </TabsTrigger>
 
-                <TabsTrigger value="semesters">Semesters</TabsTrigger>
+                <TabsTrigger
+                  className="min-w-0 whitespace-normal px-2 py-2 text-xs sm:text-sm"
+                  value="semesters"
+                >
+                  Semesters
+                </TabsTrigger>
 
-                <TabsTrigger value="subjects">Subjects</TabsTrigger>
+                <TabsTrigger
+                  className="min-w-0 whitespace-normal px-2 py-2 text-xs sm:text-sm"
+                  value="subjects"
+                >
+                  Subjects
+                </TabsTrigger>
 
-                <TabsTrigger value="students">Students</TabsTrigger>
+                <TabsTrigger
+                  className="min-w-0 whitespace-normal px-2 py-2 text-xs sm:text-sm"
+                  value="students"
+                >
+                  Students
+                </TabsTrigger>
               </TabsList>
 
               <TabsContent value="universities">

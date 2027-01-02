@@ -100,27 +100,69 @@ export default function InternshipManagement() {
 function InternshipAdminConsole() {
   const [activeTab, setActiveTab] = useState("dashboard");
   return (
-    <div className="space-y-5">
+    <div className="min-w-0 space-y-5">
       <div className="rounded-2xl border border-blue-100 bg-[#EAF4FF] p-5 sm:p-6">
         <p className="text-sm font-semibold uppercase tracking-wide text-blue-700">
           CampOne administration
         </p>
-        <h2 className="mt-1 text-2xl font-semibold text-[#172B4D]">Internship Management</h2>
+        <h2 className="mt-1 text-xl font-semibold text-[#172B4D] sm:text-2xl">
+          Internship Management
+        </h2>
         <p className="mt-1 text-sm text-slate-600">
           Curate, verify, publish, and maintain national opportunity listings.
         </p>
       </div>
 
-      <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-5">
+      <Tabs value={activeTab} onValueChange={setActiveTab} className="min-w-0 space-y-5">
         <TabsList className="grid h-auto w-full grid-cols-2 gap-1 bg-[#DCEEFF] p-1 sm:grid-cols-4 xl:grid-cols-8">
-          <TabsTrigger value="dashboard">Dashboard</TabsTrigger>
-          <TabsTrigger value="manage">Manage</TabsTrigger>
-          <TabsTrigger value="add">Add internship</TabsTrigger>
-          <TabsTrigger value="portals">Portals</TabsTrigger>
-          <TabsTrigger value="apprenticeships">Apprenticeships</TabsTrigger>
-          <TabsTrigger value="expiry">Expiring / expired</TabsTrigger>
-          <TabsTrigger value="import">CSV import</TabsTrigger>
-          <TabsTrigger value="activity">Activity</TabsTrigger>
+          <TabsTrigger
+            className="min-w-0 whitespace-normal px-2 py-2 text-xs leading-tight sm:text-sm"
+            value="dashboard"
+          >
+            Dashboard
+          </TabsTrigger>
+          <TabsTrigger
+            className="min-w-0 whitespace-normal px-2 py-2 text-xs leading-tight sm:text-sm"
+            value="manage"
+          >
+            Manage
+          </TabsTrigger>
+          <TabsTrigger
+            className="min-w-0 whitespace-normal px-2 py-2 text-xs leading-tight sm:text-sm"
+            value="add"
+          >
+            Add internship
+          </TabsTrigger>
+          <TabsTrigger
+            className="min-w-0 whitespace-normal px-2 py-2 text-xs leading-tight sm:text-sm"
+            value="portals"
+          >
+            Portals
+          </TabsTrigger>
+          <TabsTrigger
+            className="min-w-0 whitespace-normal px-2 py-2 text-xs leading-tight sm:text-sm"
+            value="apprenticeships"
+          >
+            Apprenticeships
+          </TabsTrigger>
+          <TabsTrigger
+            className="min-w-0 whitespace-normal px-2 py-2 text-xs leading-tight sm:text-sm"
+            value="expiry"
+          >
+            Expiring / expired
+          </TabsTrigger>
+          <TabsTrigger
+            className="min-w-0 whitespace-normal px-2 py-2 text-xs leading-tight sm:text-sm"
+            value="import"
+          >
+            CSV import
+          </TabsTrigger>
+          <TabsTrigger
+            className="min-w-0 whitespace-normal px-2 py-2 text-xs leading-tight sm:text-sm"
+            value="activity"
+          >
+            Activity
+          </TabsTrigger>
         </TabsList>
 
         <TabsContent value="dashboard">
@@ -336,7 +378,7 @@ function ManageInternships() {
 
   return (
     <div className="space-y-4">
-      <div className="flex flex-col gap-3 sm:flex-row">
+      <div className="flex min-w-0 flex-col gap-3 sm:flex-row">
         <div className="relative flex-1">
           <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
           <Input
@@ -352,7 +394,7 @@ function ManageInternships() {
         </div>
         <select
           aria-label="Filter by publication status"
-          className="h-10 rounded-md border border-input bg-background px-3 text-sm"
+          className="h-10 w-full rounded-md border border-input bg-background px-3 text-sm sm:w-auto"
           value={status}
           onChange={(event) => {
             setStatus(event.target.value);
@@ -367,7 +409,7 @@ function ManageInternships() {
         </select>
         <select
           aria-label="Sort internship listings"
-          className="h-10 rounded-md border border-input bg-background px-3 text-sm"
+          className="h-10 w-full rounded-md border border-input bg-background px-3 text-sm sm:w-auto"
           value={sort}
           onChange={(event) =>
             setSort(event.target.value as "application_deadline" | "title" | "created_at")
@@ -397,7 +439,94 @@ function ManageInternships() {
         <p className="p-6 text-center text-sm text-muted-foreground">Loading listings…</p>
       ) : (
         <>
-          <div className="overflow-x-auto rounded-xl border border-blue-100 bg-white">
+          <div className="space-y-3 xl:hidden">
+            {listings.data?.rows.map((record) => (
+              <Card key={record.id} className="border-blue-100">
+                <CardContent className="space-y-3 p-4">
+                  <div className="min-w-0">
+                    <p className="break-words font-semibold text-[#172B4D]">{record.title}</p>
+                    <p className="mt-1 break-words text-sm text-slate-600">
+                      {record.organisation_name || record.company || "Not provided"}
+                    </p>
+                  </div>
+                  <div className="flex flex-wrap gap-2">
+                    <StatusBadge value={record.verification_status} />
+                    <StatusBadge value={record.status} />
+                  </div>
+                  <dl className="grid grid-cols-2 gap-x-3 gap-y-2 text-sm">
+                    <div className="min-w-0">
+                      <dt className="text-xs text-slate-500">Category</dt>
+                      <dd className="break-words">{record.category ?? "Not provided"}</dd>
+                    </div>
+                    <div className="min-w-0">
+                      <dt className="text-xs text-slate-500">Location</dt>
+                      <dd className="break-words">
+                        {[record.city, record.state].filter(Boolean).join(", ") || "Not provided"}
+                      </dd>
+                    </div>
+                    <div>
+                      <dt className="text-xs text-slate-500">Deadline</dt>
+                      <dd>{dateLabel(record.application_deadline)}</dd>
+                    </div>
+                    <div>
+                      <dt className="text-xs text-slate-500">Created</dt>
+                      <dd>{dateLabel(record.created_at)}</dd>
+                    </div>
+                  </dl>
+                  <div className="grid grid-cols-2 gap-2 border-t border-blue-50 pt-3">
+                    <Button size="sm" variant="outline" onClick={() => setViewing(record)}>
+                      View
+                    </Button>
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      onClick={() => setEditing({ record, duplicate: false })}
+                    >
+                      Edit
+                    </Button>
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      onClick={() => setEditing({ record, duplicate: true })}
+                    >
+                      Duplicate
+                    </Button>
+                    {record.status === "active" ? (
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        onClick={() => void changeStatus(record, "inactive")}
+                      >
+                        Unpublish
+                      </Button>
+                    ) : (
+                      <Button
+                        size="sm"
+                        className="bg-[#2563EB] text-white hover:bg-blue-700"
+                        onClick={() => void changeStatus(record, "active")}
+                      >
+                        Publish
+                      </Button>
+                    )}
+                    <Button
+                      size="sm"
+                      variant="destructive"
+                      className="col-span-2"
+                      onClick={() => void deleteListing(record)}
+                    >
+                      Delete
+                    </Button>
+                  </div>
+                </CardContent>
+              </Card>
+            ))}
+            {!listings.data?.rows.length ? (
+              <p className="rounded-xl border border-blue-100 bg-white p-6 text-center text-sm text-muted-foreground">
+                No matching internship records.
+              </p>
+            ) : null}
+          </div>
+          <div className="hidden overflow-x-auto rounded-xl border border-blue-100 bg-white xl:block">
             <table className="w-full min-w-[980px] text-left text-sm">
               <thead className="bg-[#EAF4FF] text-[#172B4D]">
                 <tr>
@@ -489,14 +618,15 @@ function ManageInternships() {
               </tbody>
             </table>
           </div>
-          <div className="flex items-center justify-between text-sm text-slate-500">
-            <span>
+          <div className="flex flex-col gap-3 text-sm text-slate-500 sm:flex-row sm:items-center sm:justify-between">
+            <span className="text-center sm:text-left">
               {listings.data?.count ?? 0} records · Page {page + 1} of{" "}
               {Math.max(1, Math.ceil((listings.data?.count ?? 0) / PAGE_SIZE))}
             </span>
-            <div className="flex gap-2">
+            <div className="grid grid-cols-2 gap-2 sm:flex">
               <Button
                 variant="outline"
+                className="w-full sm:w-auto"
                 disabled={page === 0}
                 onClick={() => setPage((value) => value - 1)}
               >
@@ -504,6 +634,7 @@ function ManageInternships() {
               </Button>
               <Button
                 variant="outline"
+                className="w-full sm:w-auto"
                 disabled={(page + 1) * PAGE_SIZE >= (listings.data?.count ?? 0)}
                 onClick={() => setPage((value) => value + 1)}
               >
@@ -515,7 +646,7 @@ function ManageInternships() {
       )}
 
       <Dialog open={Boolean(editing)} onOpenChange={(open) => !open && setEditing(null)}>
-        <DialogContent className="max-h-[92vh] max-w-5xl overflow-y-auto">
+        <DialogContent className="max-h-[90dvh] w-[calc(100vw-1rem)] max-w-5xl overflow-y-auto rounded-xl p-4 sm:max-h-[92dvh] sm:p-6">
           <DialogHeader>
             <DialogTitle>
               {editing?.duplicate ? "Duplicate internship" : "Edit internship"}
@@ -536,7 +667,7 @@ function ManageInternships() {
         </DialogContent>
       </Dialog>
       <Dialog open={Boolean(viewing)} onOpenChange={(open) => !open && setViewing(null)}>
-        <DialogContent className="max-h-[90vh] overflow-y-auto">
+        <DialogContent className="max-h-[90dvh] w-[calc(100vw-1rem)] overflow-y-auto rounded-xl p-4 sm:p-6">
           <DialogHeader>
             <DialogTitle>{viewing?.title}</DialogTitle>
           </DialogHeader>
@@ -873,7 +1004,7 @@ function InternshipEditor({
             value={form.location}
             onChange={(value) => set("location", value)}
           />
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <TextInput label="State" value={form.state} onChange={(value) => set("state", value)} />
             <TextInput label="City" value={form.city} onChange={(value) => set("city", value)} />
           </div>
@@ -893,7 +1024,7 @@ function InternshipEditor({
               ["on_site", "On-site"],
             ]}
           />
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <TextInput
               label="Duration"
               value={form.duration}
@@ -906,7 +1037,7 @@ function InternshipEditor({
               onChange={(value) => set("positions", value)}
             />
           </div>
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <TextInput
               label="Stipend amount (INR)"
               type="number"
@@ -994,19 +1125,28 @@ function InternshipEditor({
           </CardContent>
         </Card>
       ) : null}
-      <div className="flex flex-wrap justify-end gap-2">
-        <Button variant="outline" onClick={() => setPreview((value) => !value)}>
+      <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+        <Button
+          className="w-full sm:w-auto"
+          variant="outline"
+          onClick={() => setPreview((value) => !value)}
+        >
           {preview ? "Hide preview" : "Preview"}
         </Button>
-        <Button variant="outline" disabled={saving} onClick={onCancel}>
+        <Button className="w-full sm:w-auto" variant="outline" disabled={saving} onClick={onCancel}>
           Cancel
         </Button>
-        <Button variant="outline" disabled={saving} onClick={() => void save("draft")}>
+        <Button
+          className="w-full sm:w-auto"
+          variant="outline"
+          disabled={saving}
+          onClick={() => void save("draft")}
+        >
           Save as Draft
         </Button>
         <Button
           disabled={saving}
-          className="bg-[#2563EB] text-white hover:bg-blue-700"
+          className="w-full bg-[#2563EB] text-white hover:bg-blue-700 sm:w-auto"
           onClick={() => void save("active")}
         >
           {saving ? "Saving…" : "Publish Internship"}
@@ -1259,7 +1399,7 @@ function PortalManagement() {
               onChange={setCategory}
               options={INTERNSHIP_CATEGORIES.map((item) => [item, item.replaceAll("_", " ")])}
             />
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               <TextInput label="Country" value={country} onChange={setCountry} />
               <TextInput label="State" value={state} onChange={setState} />
             </div>
@@ -1288,12 +1428,20 @@ function PortalManagement() {
               />
               Portal is active
             </label>
-            <div className="flex gap-2">
-              <Button type="submit" className="bg-[#2563EB] text-white hover:bg-blue-700">
+            <div className="flex flex-col gap-2 sm:flex-row">
+              <Button
+                type="submit"
+                className="w-full bg-[#2563EB] text-white hover:bg-blue-700 sm:w-auto"
+              >
                 {editing ? "Save portal" : "Add portal"}
               </Button>
               {editing ? (
-                <Button type="button" variant="outline" onClick={resetForm}>
+                <Button
+                  type="button"
+                  variant="outline"
+                  className="w-full sm:w-auto"
+                  onClick={resetForm}
+                >
                   Cancel
                 </Button>
               ) : null}
@@ -1321,11 +1469,21 @@ function PortalManagement() {
                   <StatusBadge value={portal.is_active ? "active" : "inactive"} />
                 </div>
               </div>
-              <div className="flex gap-2">
-                <Button size="sm" variant="outline" onClick={() => editPortal(portal)}>
+              <div className="grid grid-cols-2 gap-2 sm:flex">
+                <Button
+                  className="w-full sm:w-auto"
+                  size="sm"
+                  variant="outline"
+                  onClick={() => editPortal(portal)}
+                >
                   Edit
                 </Button>
-                <Button size="sm" variant="outline" onClick={() => void deletePortal(portal)}>
+                <Button
+                  className="w-full sm:w-auto"
+                  size="sm"
+                  variant="outline"
+                  onClick={() => void deletePortal(portal)}
+                >
                   Delete
                 </Button>
               </div>
@@ -1507,7 +1665,7 @@ function ApprenticeshipManagement() {
             <TextInput label="Organisation *" value={organisation} onChange={setOrganisation} />
             <TextAreaInput label="Description *" value={description} onChange={setDescription} />
             <TextInput label="Location" value={location} onChange={setLocation} />
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               <TextInput label="City" value={city} onChange={setCity} />
               <TextInput label="State" value={state} onChange={setState} />
             </div>
@@ -1533,7 +1691,7 @@ function ApprenticeshipManagement() {
                 ),
               ]}
             />
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               <TextInput label="Duration" value={duration} onChange={setDuration} />
               <TextInput
                 label="Stipend amount (INR)"
@@ -1569,12 +1727,20 @@ function ApprenticeshipManagement() {
                 ["inactive", "Inactive"],
               ]}
             />
-            <div className="flex gap-2">
-              <Button type="submit" className="bg-[#2563EB] text-white hover:bg-blue-700">
+            <div className="flex flex-col gap-2 sm:flex-row">
+              <Button
+                type="submit"
+                className="w-full bg-[#2563EB] text-white hover:bg-blue-700 sm:w-auto"
+              >
                 {editing ? "Save changes" : "Add apprenticeship"}
               </Button>
               {editing ? (
-                <Button type="button" variant="outline" onClick={clearForm}>
+                <Button
+                  type="button"
+                  variant="outline"
+                  className="w-full sm:w-auto"
+                  onClick={clearForm}
+                >
                   Cancel
                 </Button>
               ) : null}
@@ -1603,11 +1769,21 @@ function ApprenticeshipManagement() {
                   <StatusBadge value={record.status} />
                 </div>
               </div>
-              <div className="flex gap-2">
-                <Button size="sm" variant="outline" onClick={() => editRecord(record)}>
+              <div className="grid grid-cols-2 gap-2 sm:flex">
+                <Button
+                  className="w-full sm:w-auto"
+                  size="sm"
+                  variant="outline"
+                  onClick={() => editRecord(record)}
+                >
                   Edit
                 </Button>
-                <Button size="sm" variant="outline" onClick={() => void deleteRecord(record)}>
+                <Button
+                  className="w-full sm:w-auto"
+                  size="sm"
+                  variant="outline"
+                  onClick={() => void deleteRecord(record)}
+                >
                   Delete
                 </Button>
               </div>
@@ -1992,7 +2168,7 @@ function ActivityHistory() {
           ) : null}
           <ul className="divide-y divide-blue-50">
             {(cleanup.data ?? []).map((run) => (
-              <li key={run.id} className="flex justify-between gap-2 py-3 text-sm">
+              <li key={run.id} className="flex flex-wrap justify-between gap-2 py-3 text-sm">
                 <span>{run.deleted_count} expired published listings deleted</span>
                 <span className="text-slate-500">{dateLabel(run.executed_at)}</span>
               </li>
